@@ -459,7 +459,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-block:26px 34px;
     </div>
   </div>
   <div class="privacy">
-    <div><b>الكود مش بيتشغّل خالص</b>مفيش iframe ولا eval على كودك — التحليل نصّي بحت، فحتى الكود الخبيث مش بياخد فرصة يتنفّذ.</div>
+    <div><b>الكود مش بيتشغّل خالص</b>مفيش iframe ولا تنفيذ لأي سطر من كودك — التحليل نصّي بحت، ومحلّل الصياغة بيقرا الكود بس من غير ما يشغّله.</div>
     <div><b>مفيش رفع لأي سيرفر</b>الملفات بتتقري على جهازك وبس. مفيش API بيستقبل كودك، ومفيش تخزين.</div>
     <div><b>بياناتك على جهازك</b>الموقع بيحفظ رقم واحد بس في المتصفح: عدد الفحوصات النهاردة. مفيش تقارير محفوظة ولا إحصائيات.</div>
   </div>
@@ -1106,7 +1106,7 @@ function analyzeCSS(f, add, ctx) {
     if (compatSeen.has(ft.k)) continue;
     compatSeen.add(ft.k);
     if (ft.c >= 100 || ft.f === 0) {
-      const support = "Chrome " + ft.c + "+ · Safari " + ft.s + "+ · " + (ft.f ? "Firefox " + ft.f + "+" : "Firefox لسه مش مدعوم");
+      const support = "Chrome " + ft.c + "+ · Safari " + ft.s + "+ · " + (ft.f ? "Firefox " + ft.f + "+" : "Firefox لسه مش مدعوم") + " (تقريبي)";
       add(f, ft.line, (ft.c >= 115 || ft.f === 0) ? "med" : "low", "comp", "compat-" + ft.k,
         "ميزة حديثة: " + ft.label, "الكود بيستخدم " + ft.label + "، والدعم بيبدأ من " + support + ". المتصفحات الأقدم بتتجاهل الخاصية أو بترمي خطأ.",
         "لو محتاج دعم أقدم، غلّفها بـ@supports أو استخدم بديل متوافق.");
@@ -1239,7 +1239,7 @@ function analyzeJS(f, add) {
     if (seen.has(ft.k)) continue;
     seen.add(ft.k);
     if (ft.c >= 100 || ft.f === 0) {
-      const support = "Chrome " + ft.c + "+ · Safari " + ft.s + "+ · " + (ft.f ? "Firefox " + ft.f + "+" : "Firefox لسه مش مدعوم");
+      const support = "Chrome " + ft.c + "+ · Safari " + ft.s + "+ · " + (ft.f ? "Firefox " + ft.f + "+" : "Firefox لسه مش مدعوم") + " (تقريبي)";
       add(f, ft.line, (ft.c >= 115 || ft.f === 0) ? "med" : "low", "comp", "compat-" + ft.k,
         "ميزة حديثة: " + ft.label, "الكود بيستخدم " + ft.label + "، والدعم بيبدأ من " + support + ". المتصفح الأقدم بيرمي خطأ صياغة وبيوقف الملف كله.",
         "لو محتاج دعم أقدم، حوّل الصياغة لصيغة متوافقة (transpile) أو استخدم بديل.");
@@ -1535,7 +1535,7 @@ function renderReport() {
     const maxS = Math.max(...compat.map((x) => x.s));
     const ff0 = compat.some((x) => !x.f);
     const maxF = Math.max(...compat.map((x) => x.f || 0));
-    compText = "كودك محتاج على الأقل: Chrome " + maxC + "+ · Safari " + maxS + "+ · " + (ff0 ? "Firefox (مش كل الميزات مدعومة)" : "Firefox " + maxF + "+") + ".";
+    compText = "كودك محتاج على الأقل (تقريبي): Chrome " + maxC + "+ · Safari " + maxS + "+ · " + (ff0 ? "Firefox (مش كل الميزات مدعومة)" : "Firefox " + maxF + "+") + ".";
   }
   $("#compDesc").textContent = compText;
   $("#perfDesc").textContent = sc.perfRows.length
