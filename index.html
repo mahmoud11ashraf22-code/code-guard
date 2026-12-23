@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060a11">
+<title>CODE GUARD — فحص كود مجاني أونلاين بدون رفع ولا تشغيل</title>
+<meta name="description" content="CODE GUARD أداة فحص كود مجانية: ارفع ملف أو مشروع ZIP واحصل على تقرير حقيقي بدرجة أداء ودرجة توافق وقائمة مشاكل بمكان السطر والاقتراح. الفحص بيحصل جوّه متصفحك، والكود مش بيتشغّل ولا بيترفع لأي سيرفر.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CODE GUARD — فحص كود مجاني أونلاين">
+<meta property="og:description" content="ارفع ملف أو مشروع ZIP واعرف مشاكل كودك: أداء، توافق، أخطاء وثغرات شائعة — بمكان السطر والاقتراح. الفحص جوه متصفحك، بدون رفع ولا تشغيل.">
+<meta property="og:locale" content="ar_EG">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 6v9c0 8 5 12.5 12 15 7-2.5 12-7 12-15V6z' fill='%23060a11' stroke='%2337e0a0' stroke-width='2'/%3E%3Cpath d='M11 16.5l3.6 3.6L21 12.7' fill='none' stroke='%2337e0a0' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060a11; --bg2:#080e19; --panel:#0c1422; --panel2:#101b2e; --panel3:#0a1220;
+  --line:#1a2740; --line2:#243659; --line3:#2e4570;
+  --txt:#e9effc; --mut:#94a4c1; --dim:#6b7c9b;
+  --acc:#37e0a0; --acc2:#3ac0f5; --acc3:#7cf0c4;
+  --warn:#f6b93b; --bad:#f4585d; --info:#8fa3cc; --purple:#a78bfa;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  --r:16px; --r2:22px;
+  --shadow:0 24px 60px rgba(2,6,14,.55);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg); color:var(--txt); font-family:var(--sans); font-size:15px; line-height:1.75;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden; min-height:100vh;
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.55;
+  background:
+    radial-gradient(900px 520px at 88% -12%, rgba(55,224,160,.10), transparent 62%),
+    radial-gradient(760px 520px at 6% 6%, rgba(58,192,245,.09), transparent 60%),
+    linear-gradient(180deg,#070c14,#060a11 40%,#050810);
+}
+body::after{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.35;
+  background-image:linear-gradient(rgba(38,58,94,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(38,58,94,.16) 1px,transparent 1px);
+  background-size:56px 56px; mask-image:radial-gradient(circle at 50% 0%,#000 20%,transparent 72%);
+}
+a{color:var(--acc2);text-decoration:none}
+button{font-family:inherit}
+::selection{background:rgba(55,224,160,.28);color:#fff}
+.wrap{position:relative;z-index:1;max-width:1160px;margin:0 auto;padding:0 20px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.small{font-size:12.5px}
+.mut{color:var(--mut)}
+.dim{color:var(--dim)}
+.hide{display:none!important}
+
+/* ---------- header ---------- */
+.top{position:sticky;top:0;z-index:50;background:rgba(6,10,17,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:14px;height:66px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand svg{width:34px;height:34px;flex:0 0 auto;filter:drop-shadow(0 0 12px rgba(55,224,160,.35))}
+.brand b{font-family:var(--mono);font-size:16px;letter-spacing:.12em;font-weight:700;white-space:nowrap}
+.brand b span{color:var(--acc)}
+.brand i{display:block;font-style:normal;font-size:10.5px;color:var(--dim);letter-spacing:.02em;margin-top:-3px}
+.top-nav{display:flex;align-items:center;gap:6px;margin-inline-start:auto}
+.top-nav a{color:var(--mut);font-size:13px;padding:7px 11px;border-radius:9px;transition:.16s;white-space:nowrap}
+.top-nav a:hover{color:var(--txt);background:var(--panel2)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--mut);background:var(--panel)}
+.pill .dot{width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line2);
+  background:var(--panel2);color:var(--txt);font-size:13.5px;font-weight:600;padding:10px 16px;border-radius:11px;
+  cursor:pointer;transition:.16s;white-space:nowrap
+}
+.btn:hover{border-color:var(--line3);background:#152339}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-primary{
+  background:linear-gradient(135deg,var(--acc),#26c8b4);border-color:transparent;color:#04140f;
+  box-shadow:0 10px 26px rgba(55,224,160,.22)
+}
+.btn-primary:hover{background:linear-gradient(135deg,#4befb0,#2ad3bf);border-color:transparent}
+.btn-ghost{background:transparent}
+.btn-sm{padding:7px 12px;font-size:12.5px;border-radius:9px}
+
+/* ---------- hero ---------- */
+.hero{padding-block:52px 20px;position:relative}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:start}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.04em;color:var(--acc3);
+  background:rgba(55,224,160,.09);border:1px solid rgba(55,224,160,.28);padding:6px 12px;border-radius:999px;margin-bottom:16px}
+h1{font-size:clamp(28px,3.6vw,44px);line-height:1.24;margin:0 0 14px;font-weight:700;letter-spacing:-.01em}
+h1 em{font-style:normal;background:linear-gradient(120deg,var(--acc),var(--acc2) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mut);font-size:15px;line-height:1.95;margin:0 0 22px;max-width:46ch}
+.hero-facts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.fact{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--mut);background:var(--panel);border:1px solid var(--line);
+  padding:6px 11px;border-radius:9px}
+.fact svg{width:14px;height:14px;flex:0 0 auto;color:var(--acc)}
+.langbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--dim)}
+.langbar b{font-family:var(--mono);color:var(--mut);font-weight:500;font-size:11px;border:1px solid var(--line2);padding:3px 8px;border-radius:6px;background:var(--panel3)}
+
+/* ---------- dropzone ---------- */
+.dz-wrap{position:relative}
+.dz{
+  position:relative;overflow:hidden;border-radius:var(--r2);border:1.5px dashed var(--line3);
+  background:linear-gradient(170deg,#0d1728,#0a1220 70%);padding:30px 26px 26px;text-align:center;
+  transition:.2s;box-shadow:var(--shadow)
+}
+.dz::after{
+  content:"";position:absolute;inset-inline:0;top:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--acc),transparent);opacity:.5;
+  animation:scanline 4.5s linear infinite
+}
+@keyframes scanline{0%{transform:translateY(0)}50%{transform:translateY(300px)}100%{transform:translateY(0)}}
+.dz.drag{border-color:var(--acc);background:linear-gradient(170deg,#0e2030,#0b1524 70%);transform:scale(1.008)}
+.dz-ico{width:62px;height:62px;margin:2px auto 14px;border-radius:18px;display:grid;place-items:center;
+  background:radial-gradient(circle at 30% 20%,rgba(55,224,160,.24),rgba(55,224,160,.06));border:1px solid rgba(55,224,160,.32)}
+.dz-ico svg{width:29px;height:29px;color:var(--acc)}
+.dz h2{margin:0 0 6px;font-size:18px;font-weight:700}
+.dz p{margin:0 0 18px;color:var(--mut);font-size:12.8px;line-height:1.8}
+.dz .limits{margin-top:16px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--dim)}
+.dz .limits span{display:inline-flex;align-items:center;gap:5px}
+.dz .limits svg{width:12px;height:12px}
+.dz-actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.or{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:11px;margin:14px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.linkbtn{background:none;border:0;color:var(--acc2);font-size:12.5px;font-weight:600;cursor:pointer;padding:4px;border-bottom:1px dashed rgba(58,192,245,.4)}
+.linkbtn:hover{color:var(--acc3)}
+.todaybar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:9px 13px;border-radius:11px;
+  background:var(--panel);border:1px solid var(--line);font-size:11.5px;color:var(--mut)}
+.todaybar b{color:var(--txt);font-family:var(--mono);font-size:12px}
+
+/* ---------- sections ---------- */
+section.block{padding-block:34px}
+.sec-head{margin-bottom:20px}
+.sec-head h2{font-size:20px;margin:0 0 6px;font-weight:700}
+.sec-head p{margin:0;color:var(--mut);font-size:13px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.card{
+  background:linear-gradient(180deg,var(--panel),#0a111d);border:1px solid var(--line);border-radius:var(--r);padding:17px 16px;transition:.18s
+}
+.card:hover{border-color:var(--line3);transform:translateY(-2px)}
+.card .ci{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(58,192,245,.1);
+  border:1px solid rgba(58,192,245,.22);margin-bottom:11px}
+.card .ci svg{width:17px;height:17px;color:var(--acc2)}
+.card h3{margin:0 0 5px;font-size:14px;font-weight:700}
+.card p{margin:0;font-size:12.4px;color:var(--mut);line-height:1.8}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;counter-reset:st}
+.step{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 16px 16px}
+.step::before{counter-increment:st;content:counter(st);position:absolute;top:-11px;inset-inline-start:16px;width:24px;height:24px;border-radius:8px;
+  display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:700;color:#04140f;background:linear-gradient(135deg,var(--acc),#26c8b4)}
+.step h3{margin:8px 0 5px;font-size:13.5px}
+.step p{margin:0;font-size:12.3px;color:var(--mut);line-height:1.8}
+
+/* ---------- results ---------- */
+#results{padding-top:10px;scroll-margin-top:80px}
+.res-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.res-top h2{margin:0;font-size:20px}
+.res-top .meta{color:var(--dim);font-size:12px;font-family:var(--mono)}
+.res-actions{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+.dash{display:grid;grid-template-columns:322px minmax(0,1fr);gap:14px;align-items:stretch}
+.dash>*{min-width:0}
+.panel{background:linear-gradient(180deg,var(--panel),#0a111d);border:1px solid var(--line);border-radius:var(--r2);padding:18px}
+.scores{display:flex;flex-direction:column;gap:16px}
+.ring{display:flex;align-items:center;gap:14px}
+.gauge-wrap{position:relative;width:84px;height:84px;flex:0 0 auto}
+.gauge-wrap svg{width:84px;height:84px;transform:rotate(-90deg)}
+.ring .track{fill:none;stroke:#16233a;stroke-width:8}
+.ring .bar{fill:none;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)}
+.gauge-wrap .val{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .num{font-family:var(--mono);font-size:23px;font-weight:700;line-height:1}
+.ring .num small{font-size:10px;color:var(--dim);font-weight:500}
+.ring-txt{min-width:0}
+.ring-txt .t{font-size:13px;font-weight:700;margin-bottom:2px}
+.ring-txt .d{font-size:11.5px;color:var(--mut);line-height:1.65}
+.verdict{margin-top:4px;padding:11px 12px;border-radius:12px;font-size:12px;line-height:1.7;border:1px solid}
+.verdict.good{background:rgba(55,224,160,.08);border-color:rgba(55,224,160,.28);color:#b6f3d8}
+.verdict.mid{background:rgba(246,185,59,.08);border-color:rgba(246,185,59,.3);color:#f6dfae}
+.verdict.bad{background:rgba(244,88,93,.08);border-color:rgba(244,88,93,.3);color:#ffc9cb}
+
+.sev-row{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:14px}
+.sev{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 12px;text-align:center;cursor:pointer;transition:.15s}
+.sev:hover{border-color:var(--line3)}
+.sev.on{border-color:var(--acc);background:rgba(55,224,160,.06)}
+.sev b{display:block;font-family:var(--mono);font-size:19px;line-height:1.2}
+.sev span{font-size:10.5px;color:var(--mut)}
+.sev.c b{color:var(--bad)} .sev.h b{color:var(--warn)} .sev.m b{color:var(--info)} .sev.l b{color:var(--dim)}
+
+.files{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.frow{display:flex;align-items:center;gap:9px;padding:6px 0;font-size:12.5px;border-bottom:1px solid rgba(26,39,64,.5)}
+.frow:last-child{border-bottom:0}
+.frow .ext{font-family:var(--mono);font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:5px;background:#16233a;color:var(--mut);text-transform:uppercase}
+.frow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#cfdcf3;direction:ltr;text-align:right}
+.frow .n{font-family:var(--mono);font-size:11px;color:var(--dim)}
+
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 0 12px;min-width:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:11.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line2);color:var(--mut);background:var(--panel);cursor:pointer;transition:.15s}
+.chip.on{background:rgba(55,224,160,.12);border-color:rgba(55,224,160,.4);color:var(--acc3)}
+.toolbar .sp{margin-inline-start:auto}
+
+.issues{display:flex;flex-direction:column;gap:10px}
+.issue{
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:.15s;
+  border-inline-start:3px solid var(--line3)
+}
+.issue:hover{border-color:var(--line3)}
+.issue.crit{border-inline-start-color:var(--bad)}
+.issue.high{border-inline-start-color:var(--warn)}
+.issue.med{border-inline-start-color:var(--info)}
+.issue.low{border-inline-start-color:#3b4a66}
+.issue-h{display:flex;align-items:flex-start;gap:10px;padding:13px 14px;cursor:pointer}
+.badge{font-size:10px;font-weight:700;padding:2.5px 8px;border-radius:6px;flex:0 0 auto;margin-top:2px;white-space:nowrap}
+.badge.crit{background:rgba(244,88,93,.16);color:#ff9ea1;border:1px solid rgba(244,88,93,.35)}
+.badge.high{background:rgba(246,185,59,.14);color:#f8d38a;border:1px solid rgba(246,185,59,.32)}
+.badge.med{background:rgba(143,163,204,.14);color:#b9c8e6;border:1px solid rgba(143,163,204,.3)}
+.badge.low{background:rgba(107,124,155,.14);color:#9dabc6;border:1px solid rgba(107,124,155,.3)}
+.issue-h .ttl{flex:1;min-width:0}
+.issue-h .ttl h4{margin:0 0 2px;font-size:13.5px;font-weight:600;line-height:1.6}
+.issue-h .ttl .sub{font-size:11px;color:var(--dim);font-family:var(--mono);display:flex;gap:8px;flex-wrap:wrap;direction:ltr;justify-content:flex-end}
+.issue-h .ttl .sub .cat{color:var(--mut);direction:rtl}
+.issue-h .caret{flex:0 0 auto;color:var(--dim);transition:.2s;margin-top:3px}
+.issue.open .caret{transform:rotate(180deg)}
+.issue-b{display:none;padding:0 14px 14px;border-top:1px solid var(--line)}
+.issue.open .issue-b{display:block}
+.issue-b .why{font-size:12.5px;color:var(--mut);line-height:1.9;margin:12px 0 10px}
+.issue-b .fix{display:flex;gap:8px;align-items:flex-start;background:rgba(55,224,160,.06);border:1px solid rgba(55,224,160,.2);
+  border-radius:10px;padding:10px 11px;font-size:12.3px;line-height:1.8;color:#c7f2e0}
+.issue-b .fix svg{width:15px;height:15px;flex:0 0 auto;margin-top:3px;color:var(--acc)}
+.code{background:#070d18;border:1px solid var(--line);border-radius:10px;overflow:auto;margin:10px 0 0;direction:ltr;text-align:left}
+.code pre{margin:0;padding:10px 0;font-family:var(--mono);font-size:11.5px;line-height:1.75;color:#a9b8d4}
+.code .ln{display:block;padding:0 12px 0 0;white-space:pre}
+.code .ln .no{display:inline-block;width:38px;text-align:right;padding-inline-end:10px;color:#43536f;user-select:none}
+.code .ln.hit{background:rgba(244,88,93,.13);color:#ffd9da}
+.code .ln.hit .no{color:#ff9ea1}
+.empty{padding:34px 20px;text-align:center;color:var(--mut);font-size:13px;background:var(--panel);border:1px dashed var(--line2);border-radius:14px}
+.score-note{font-size:11.5px;color:var(--dim);line-height:1.8;margin-top:12px}
+.breakdown{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.breakdown .brow{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--mut);padding:3px 0}
+.breakdown .brow b{font-family:var(--mono);color:#e2b3b5;direction:ltr;unicode-bidi:isolate}
+.breakdown .brow.ok b{color:var(--acc)}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,6,12,.72);backdrop-filter:blur(6px)}
+.modal.on{display:flex}
+.modal-box{width:100%;max-width:720px;background:linear-gradient(180deg,#0d1728,#0a1220);border:1px solid var(--line2);border-radius:20px;
+  box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden;animation:pop .2s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.modal-h{display:flex;align-items:center;gap:10px;padding:15px 18px;border-bottom:1px solid var(--line)}
+.modal-h h3{margin:0;font-size:15px;flex:1}
+.modal-b{padding:16px 18px}
+.modal-f{display:flex;gap:8px;justify-content:flex-start;padding:0 18px 18px}
+.x{background:none;border:0;color:var(--dim);cursor:pointer;font-size:20px;line-height:1;padding:4px}
+.x:hover{color:var(--txt)}
+textarea#pasteBox{
+  width:100%;min-height:230px;background:#070d18;border:1px solid var(--line2);border-radius:12px;color:#cfdcf3;
+  font-family:var(--mono);font-size:12px;line-height:1.7;padding:12px;resize:vertical;direction:ltr;text-align:left
+}
+textarea#pasteBox:focus{outline:none;border-color:var(--acc)}
+.selrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+select{background:var(--panel2);border:1px solid var(--line2);color:var(--txt);border-radius:10px;padding:9px 11px;font-family:inherit;font-size:12.5px;max-width:100%}
+select:focus{outline:none;border-color:var(--acc)}
+
+/* ---------- scan overlay ---------- */
+.scanning{position:fixed;inset:0;z-index:190;display:none;place-items:center;background:rgba(4,8,14,.82);backdrop-filter:blur(8px)}
+.scanning.on{display:grid}
+.scan-card{width:min(420px,90vw);background:linear-gradient(180deg,#0d1728,#0a1220);border:1px solid var(--line2);border-radius:20px;padding:26px 24px;text-align:center;box-shadow:var(--shadow)}
+.scan-orb{width:76px;height:76px;margin:0 auto 16px;border-radius:50%;position:relative;
+  background:radial-gradient(circle at 50% 50%,rgba(55,224,160,.28),transparent 70%)}
+.scan-orb::before,.scan-orb::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(55,224,160,.5);animation:pulse 2s ease-out infinite}
+.scan-orb::after{animation-delay:1s}
+@keyframes pulse{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+.scan-orb svg{position:absolute;inset:0;margin:auto;width:32px;height:32px;color:var(--acc)}
+.scan-card h3{margin:0 0 6px;font-size:16px}
+.scan-card p{margin:0 0 14px;color:var(--mut);font-size:12.5px}
+.scan-bar{height:6px;border-radius:99px;background:#131f33;overflow:hidden}
+.scan-bar i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .25s}
+.scan-steps{margin-top:12px;font-family:var(--mono);font-size:11px;color:var(--dim);min-height:16px}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:0;right:0;bottom:22px;z-index:300;display:flex;justify-content:center;pointer-events:none;overflow:hidden}
+.toast i{display:inline-flex;align-items:center;gap:9px;background:#0f1a2b;border:1px solid var(--line3);color:var(--txt);
+  padding:10px 16px;border-radius:12px;font-size:12.5px;font-style:normal;box-shadow:var(--shadow);opacity:0;transform:translateY(12px);transition:.25s;
+  max-width:calc(100vw - 32px);text-align:center;line-height:1.7}
+.toast.on i{opacity:1;transform:none}
+.toast.bad i{border-color:rgba(244,88,93,.5);color:#ffc9cb}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line);margin-top:40px;padding-block:26px 34px;position:relative;z-index:1}
+.foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:var(--dim);font-size:12px}
+.foot .brand b{font-size:13px}
+.foot .brand svg{width:24px;height:24px}
+.foot .sep{flex:1}
+.foot a{color:var(--mut)}
+.devtag{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);background:var(--panel);padding:6px 12px;border-radius:999px;font-size:11.5px;color:var(--mut)}
+.devtag b{color:var(--acc3);font-weight:600}
+.privacy{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:16px}
+.privacy div{background:rgba(55,224,160,.05);border:1px solid rgba(55,224,160,.16);border-radius:12px;padding:12px 13px;font-size:12px;color:#b9c8e6;line-height:1.75}
+.privacy b{display:block;color:var(--acc3);font-size:12px;margin-bottom:3px}
+
+/* ---------- responsive ---------- */
+@media(max-width:980px){
+  .hero-grid{grid-template-columns:1fr;gap:26px}
+  .dash{grid-template-columns:minmax(0,1fr)}
+  .grid3,.steps{grid-template-columns:1fr 1fr}
+  .privacy{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  body{font-size:14.5px}
+  .wrap{padding:0 15px}
+  .hero{padding-block:30px 10px}
+  h1{font-size:27px}
+  .lead{font-size:14px}
+  .top-in{height:60px;gap:9px}
+  .brand b{font-size:14px;letter-spacing:.08em}
+  .brand i{display:none}
+  .top-nav a{display:none}
+  .grid3,.steps{grid-template-columns:1fr}
+  .sev-row{grid-template-columns:1fr 1fr}
+  .dz{padding:24px 16px 20px}
+  .res-actions{margin-inline-start:0;width:100%}
+  .res-actions .btn{flex:1}
+  .panel{padding:14px;border-radius:18px}
+  .ring{gap:11px}
+  .gauge-wrap,.gauge-wrap svg{width:74px;height:74px}
+  .ring .num{font-size:20px}
+  .issue-h{padding:12px}
+  .issue-h .ttl h4{font-size:13px}
+  .foot .sep{display:none}
+  .foot{flex-direction:column;align-items:flex-start;gap:10px}
+  section.block{padding-block:24px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 6v9c0 8 5 12.5 12 15 7-2.5 12-7 12-15V6z" fill="none" stroke="currentColor" stroke-width="1.8" style="color:#37e0a0"/><path d="M11 16.5l3.6 3.6L21 12.7" fill="none" stroke="#37e0a0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>
+        <b>CODE <span>GUARD</span></b>
+        <i>فحص كود مجاني — جوه متصفحك</i>
+      </div>
+    </div>
+    <nav class="top-nav">
+      <a href="#how">إزاي بيشتغل</a>
+      <a href="#features">بيفحص إيه</a>
+      <span class="pill"><span class="dot"></span> الفحص شغال</span>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap hero">
+  <div class="hero-grid">
+    <div>
+      <span class="eyebrow">أداة فحص كود مجانية · بدون تسجيل</span>
+      <h1>افحص كودك قبل ما تنشره.<br><em>تقرير حقيقي في ثواني.</em></h1>
+      <p class="lead">ارفع ملف أو مشروع ZIP، وCODE GUARD يقرا الكود ويطلّع لك درجة أداء ودرجة توافق وقائمة مشاكل — كل مشكلة بمكانها في السطر وبالاقتراح اللي يصلّحها. الكود بيتقرا ومش بيتشغّل، والملفات مش بتترفع لأي سيرفر.</p>
+      <div class="hero-facts">
+        <span class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 5-3 7.5-7 9-4-1.5-7-4-7-9V6z"/></svg>تحليل ساكن — مفيش تشغيل للكود</span>
+        <span class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16M12 4v16"/></svg>مفيش رفع لأي سيرفر</span>
+        <span class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>20 فحص في اليوم للجهاز</span>
+      </div>
+      <div class="langbar">
+        <span>بيدعم:</span>
+        <b>HTML</b><b>CSS</b><b>JavaScript</b><b>Python</b>
+      </div>
+    </div>
+
+    <div class="dz-wrap">
+      <div class="dz" id="dz">
+        <div class="dz-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L8 8m4-4l4 4"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>
+        </div>
+        <h2>ارفع ملفك هنا</h2>
+        <p>اسحب وأفلت الملف هنا، أو اختار من جهازك.<br>ملف واحد (.html .css .js .py) أو ZIP فيه المشروع كامل.</p>
+        <div class="dz-actions">
+          <button class="btn btn-primary" id="pickBtn">اختار ملف</button>
+          <button class="btn" id="pasteBtn">الصق كود</button>
+        </div>
+        <div class="or">أو</div>
+        <button class="linkbtn" id="demoBtn">جرّب على مشروع تجريبي</button>
+        <div class="limits">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16v12H4z"/><path d="M8 7V4h8v3"/></svg>حد أقصى 5 ميجا</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/></svg>200 ملف في ZIP</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l2-5 3 10 2-5h5"/></svg>الأرقام من فحص حقيقي</span>
+        </div>
+      </div>
+      <div class="todaybar">
+        <span>فحوصات النهاردة على الجهاز ده</span>
+        <b><span id="todayCount">0</span> من 20</b>
+      </div>
+      <input type="file" id="fileInput" accept=".html,.htm,.css,.js,.mjs,.py,.zip" multiple class="hide">
+    </div>
+  </div>
+</div>
+
+<section class="wrap block" id="features">
+  <div class="sec-head">
+    <h2>بيفحص إيه بالظبط؟</h2>
+    <p>فحص ثابت (Static Analysis) على الكود نفسه — مفيش تشغيل ولا تنفيذ لأي سطر.</p>
+  </div>
+  <div class="grid3">
+    <div class="card">
+      <div class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
+      <h3>أخطاء حقيقية</h3>
+      <p>وسوم ناقصة أو قديمة، IDs مكررة، عناصر ملهاش تسمية، وأخطاء صياغة في JavaScript وPython بمكانها.</p>
+    </div>
+    <div class="card">
+      <div class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h7l-1 8 10-12h-7z"/></svg></div>
+      <h3>أداء</h3>
+      <p>سكربتات بتحبس التحميل، صور من غير أبعاد، استيراد CSS متسلسل، أكواد ميتة ومكتبات مش مستخدمة.</p>
+    </div>
+    <div class="card">
+      <div class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18-3-4-3-14.5 0-18z"/></svg></div>
+      <h3>توافق المتصفحات</h3>
+      <p>بنكشف كل ميزة حديثة في كودك (زي optional chaining أو :has) ونقولك أقل إصدار متصفح بيدعمها فعلًا.</p>
+    </div>
+    <div class="card">
+      <div class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 5-3 7.5-7 9-4-1.5-7-4-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+      <h3>ثغرات شائعة</h3>
+      <p>XSS من innerHTML وeval، أسرار مكتوبة جوه الكود، روابط http، أخطاء Python الخطيرة زي shell=True.</p>
+    </div>
+    <div class="card">
+      <div class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h13"/></svg></div>
+      <h3>مكان السطر والاقتراح</h3>
+      <p>كل مشكلة بتيجي بمقتطف من كودك والسطر متظلّل، ومعاها التصحيح المقترح اللي تعمله بالظبط.</p>
+    </div>
+    <div class="card">
+      <div class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+      <h3>خصوصية كاملة</h3>
+      <p>الفحص كله جوه متصفحك. الكود مش بيتشغّل ومش بيترفع، والملفات بتتشال من الذاكرة بعد ما التقرير يطلع.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap block" id="how">
+  <div class="sec-head">
+    <h2>إزاي بيشتغل</h2>
+    <p>تلات خطوات، من غير حساب ولا انتظار.</p>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <h3>ارفع</h3>
+      <p>اختار ملف واحد أو ZIP للمشروع. لو ZIP، بيتفك جوه المتصفح وبيتقري الملفات النصية بس — الصور والفيديوهات بتتخطى.</p>
+    </div>
+    <div class="step">
+      <h3>افحص</h3>
+      <p>المحرك بيقرا الكود سطر سطر: بنية، أداء، توافق، وأمان. مفيش أي تنفيذ — الكود بيتقري كنص.</p>
+    </div>
+    <div class="step">
+      <h3>صلّح</h3>
+      <p>تقرير مرتّب بالأولوية: كل مشكلة بمكانها، وسببها، والاقتراح. ونزّل التقرير كملف لو حبيت.</p>
+    </div>
+  </div>
+  <div class="privacy">
+    <div><b>الكود مش بيتشغّل خالص</b>مفيش iframe ولا eval على كودك — التحليل نصّي بحت، فحتى الكود الخبيث مش بياخد فرصة يتنفّذ.</div>
+    <div><b>مفيش رفع لأي سيرفر</b>الملفات بتتقري على جهازك وبس. مفيش API بيستقبل كودك، ومفيش تخزين.</div>
+    <div><b>بياناتك على جهازك</b>الموقع بيحفظ رقم واحد بس في المتصفح: عدد الفحوصات النهاردة. مفيش تقارير محفوظة ولا إحصائيات.</div>
+  </div>
+</section>
+
+<section class="wrap block hide" id="results">
+  <div class="res-top">
+    <h2>تقرير الفحص</h2>
+    <span class="meta" id="resMeta"></span>
+    <div class="res-actions">
+      <button class="btn btn-sm" id="dlReport">نزّل التقرير</button>
+      <button class="btn btn-sm btn-primary" id="newScan">فحص جديد</button>
+    </div>
+  </div>
+  <div class="dash">
+    <div class="panel">
+      <div class="scores">
+        <div class="ring">
+          <div class="gauge-wrap">
+            <svg viewBox="0 0 84 84" aria-hidden="true">
+              <circle class="track" cx="42" cy="42" r="36"></circle>
+              <circle class="bar" id="perfBar" cx="42" cy="42" r="36" stroke="url(#gPerf)" stroke-dasharray="226.19" stroke-dashoffset="226.19"></circle>
+              <defs><linearGradient id="gPerf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#37e0a0"/><stop offset="1" stop-color="#3ac0f5"/></linearGradient></defs>
+            </svg>
+            <div class="val"><div class="num" id="perfNum">0<small>%</small></div></div>
+          </div>
+          <div class="ring-txt">
+            <div class="t">درجة الأداء</div>
+            <div class="d" id="perfDesc">بتتحسب من مشاكل الأداء اللي اتلقت في كودك.</div>
+          </div>
+        </div>
+        <div class="ring">
+          <div class="gauge-wrap">
+            <svg viewBox="0 0 84 84" aria-hidden="true">
+              <circle class="track" cx="42" cy="42" r="36"></circle>
+              <circle class="bar" id="compBar" cx="42" cy="42" r="36" stroke="url(#gComp)" stroke-dasharray="226.19" stroke-dashoffset="226.19"></circle>
+              <defs><linearGradient id="gComp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ac0f5"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>
+            </svg>
+            <div class="val"><div class="num" id="compNum">0<small>%</small></div></div>
+          </div>
+          <div class="ring-txt">
+            <div class="t">درجة التوافق</div>
+            <div class="d" id="compDesc">بتتحسب من الميزات الحديثة اللي كودك بيستخدمها وأقل متصفح بيدعمها.</div>
+          </div>
+        </div>
+      </div>
+      <div class="verdict" id="verdict"></div>
+      <div class="breakdown" id="breakdown"></div>
+      <div class="files" id="fileList"></div>
+    </div>
+    <div>
+      <div class="sev-row" id="sevRow">
+        <div class="sev c on" data-sev="all"><b id="cntAll">0</b><span>كل المشاكل</span></div>
+        <div class="sev c" data-sev="crit"><b id="cntCrit">0</b><span>حرج</span></div>
+        <div class="sev h" data-sev="high"><b id="cntHigh">0</b><span>مهم</span></div>
+        <div class="sev m" data-sev="med"><b id="cntMed">0</b><span>متوسط</span></div>
+      </div>
+      <div class="toolbar">
+        <div class="chips" id="sevChips">
+          <span class="chip on" data-sev="all">الكل</span>
+          <span class="chip" data-sev="crit">حرج</span>
+          <span class="chip" data-sev="high">مهم</span>
+          <span class="chip" data-sev="med">متوسط</span>
+          <span class="chip" data-sev="low">ملاحظة</span>
+        </div>
+        <span class="sp"></span>
+        <span id="shownCount" class="small dim"></span>
+        <select id="fileFilter"><option value="all">كل الملفات</option></select>
+      </div>
+      <div class="issues" id="issues"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 6v9c0 8 5 12.5 12 15 7-2.5 12-7 12-15V6z" fill="none" stroke="#37e0a0" stroke-width="1.8"/><path d="M11 16.5l3.6 3.6L21 12.7" fill="none" stroke="#37e0a0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div><b>CODE <span>GUARD</span></b><i style="font-size:10.5px">تحليل ساكن · بدون تشغيل · بدون رفع</i></div>
+      </div>
+      <span class="sep"></span>
+      <span class="devtag">تطوير <b>محمود أشرف</b></span>
+      <span class="dim">© 2026</span>
+    </div>
+    <div class="foot" style="margin-top:12px">
+      <span class="dim" style="font-size:11.5px;line-height:1.9;max-width:78ch">CODE GUARD أداة تحليل ساكن مساعدة. بتلقط مشاكل شائعة، لكنها مش بديل عن مراجعة أمنية متخصصة أو اختبار حقيقي على بيئة معزولة.</span>
+    </div>
+  </div>
+</footer>
+
+<div class="modal" id="pasteModal">
+  <div class="modal-box">
+    <div class="modal-h">
+      <h3>الصق كود تفحصه</h3>
+      <button class="x" id="pasteClose" aria-label="إغلاق">×</button>
+    </div>
+    <div class="modal-b">
+      <div class="selrow">
+        <select id="pasteLang">
+          <option value="js">JavaScript</option>
+          <option value="html">HTML</option>
+          <option value="css">CSS</option>
+          <option value="py">Python</option>
+        </select>
+        <span class="dim small" style="align-self:center">الكود بيتم فحصه على جهازك ومش بيتبعت لحتة.</span>
+      </div>
+      <textarea id="pasteBox" spellcheck="false" placeholder="// الصق الكود هنا..."></textarea>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-primary" id="pasteRun">افحص الكود</button>
+      <button class="btn btn-ghost" id="pasteCancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="scanning" id="scanning">
+  <div class="scan-card">
+    <div class="scan-orb">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2"/><path d="M7 12h10"/></svg>
+    </div>
+    <h3>بيفحص الكود</h3>
+    <p>تحليل ساكن جوه متصفحك — الكود مش بيتشغّل.</p>
+    <div class="scan-bar"><i id="scanBar"></i></div>
+    <div class="scan-steps" id="scanSteps">بجهّز الملفات…</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><i id="toastTxt"></i></div>
+
+<script>
+"use strict";
+/* ============================================================
+   CODE GUARD — static code analysis, 100% in the browser
+   لا تشغيل للكود. لا رفع لأي سيرفر. الملفات تعيش في الذاكرة فقط.
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const LIMITS = { MAX_BYTES: 5 * 1024 * 1024, MAX_FILES: 200, MAX_EXTRACT: 24 * 1024 * 1024, DAILY: 20, RENDER_CAP: 150 };
+const EXT = { html: "html", htm: "html", css: "css", js: "js", mjs: "js", py: "py" };
+const CAT = { err: "أخطاء", perf: "أداء", comp: "توافق", sec: "أمان", a11y: "إتاحة", maint: "صيانة" };
+const SEV = { crit: "حرج", high: "مهم", med: "متوسط", low: "ملاحظة" };
+const SEV_ORDER = { crit: 0, high: 1, med: 2, low: 3 };
+const SEV_W = { crit: 16, high: 9, med: 4, low: 1.5 };
+
+const S = {
+  findings: [], files: [], meta: null, scores: null, breakdown: [],
+  fSev: "all", fFile: "all", lastReport: null, busy: false
+};
+
+/* ---------- small utils ---------- */
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const fmtNum = (n) => Number(n || 0).toLocaleString("en-US");
+function fmtBytes(b) {
+  if (b < 1024) return b + " بايت";
+  if (b < 1024 * 1024) return (b / 1024).toFixed(1).replace(/\.0$/, "") + " كيلو";
+  return (b / 1024 / 1024).toFixed(2) + " ميجا";
+}
+function plural(n, f) {
+  n = Math.abs(n);
+  if (n === 1) return f[0];
+  if (n === 2) return f[1];
+  if (n >= 3 && n <= 10) return n + " " + f[2];
+  return n + " " + f[3];
+}
+function extOf(name) {
+  const m = /\.([a-z0-9]+)$/i.exec(name || "");
+  return m ? m[1].toLowerCase() : "";
+}
+function langOf(name) { return EXT[extOf(name)] || null; }
+
+/* خطوط الملف + فهرس لإيجاد رقم السطر من موضع الحرف */
+function makeIndex(code) {
+  const starts = [0];
+  for (let i = 0; i < code.length; i++) if (code.charCodeAt(i) === 10) starts.push(i + 1);
+  return {
+    starts,
+    lineAt(pos) {
+      let lo = 0, hi = starts.length - 1;
+      while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (starts[mid] <= pos) lo = mid; else hi = mid - 1; }
+      return lo + 1;
+    }
+  };
+}
+
+/* مقتطف من الكود حوالين سطر معيّن */
+function snippet(file, line, span = 2) {
+  const lines = file.lines;
+  const from = Math.max(1, line - span), to = Math.min(lines.length, line + span);
+  const out = [];
+  for (let n = from; n <= to; n++) out.push({ n, text: lines[n - 1].replace(/\t/g, "  ").slice(0, 260), hit: n === line });
+  return out;
+}
+
+/* ---------- إزالة التعليقات/النصوص عشان نقلل الإنذارات الكاذبة ---------- */
+function stripHtmlComments(code) {
+  return code.replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, " "));
+}
+function stripCssComments(code) {
+  return code.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
+}
+/* JS: بيحوّل محتوى النصوص والتعليقات لمسافات بنفس الطول */
+function maskJs(code) {
+  const out = code.split("");
+  const n = code.length;
+  let i = 0, st = null;
+  const blank = (from, to) => { for (let k = from; k < to && k < n; k++) if (out[k] !== "\n") out[k] = " "; };
+  while (i < n) {
+    const c = code[i], d = code[i + 1];
+    if (st === null) {
+      if (c === "/" && d === "/") { const s = i; i += 2; while (i < n && code[i] !== "\n") i++; blank(s, i); continue; }
+      if (c === "/" && d === "*") { const s = i; i += 2; while (i < n && !(code[i] === "*" && code[i + 1] === "/")) i++; i = Math.min(n, i + 2); blank(s, i); continue; }
+      if (c === "'" || c === '"' || c === "`") { st = c; i++; continue; }
+      i++; continue;
+    }
+    if (c === "\\") { i += 2; continue; }
+    if (c === st) { st = null; i++; continue; }
+    if (out[i] !== "\n") out[i] = " ";
+    i++;
+  }
+  return out.join("");
+}
+/* Python: تعليقات # ونصوص ''' """ */
+function maskPy(code) {
+  const out = code.split("");
+  const n = code.length;
+  let i = 0, st = null;
+  const blank = (from, to) => { for (let k = from; k < to && k < n; k++) if (out[k] !== "\n") out[k] = " "; };
+  while (i < n) {
+    const c = code[i], d = code[i + 1], e = code[i + 2];
+    if (st === null) {
+      if (c === "#") { const s = i; while (i < n && code[i] !== "\n") i++; blank(s, i); continue; }
+      if ((c === '"' || c === "'") && d === c && e === c) { st = c + c + c; i += 3; continue; }
+      if (c === '"' || c === "'") { st = c; i++; continue; }
+      i++; continue;
+    }
+    if (c === "\\") { i += 2; continue; }
+    if (st.length === 3) {
+      if (c === st[0] && d === st[0] && e === st[0]) { st = null; i += 3; continue; }
+      if (out[i] !== "\n") out[i] = " ";
+      i++; continue;
+    }
+    if (c === st) { st = null; i++; continue; }
+    if (out[i] !== "\n") out[i] = " ";
+    i++;
+  }
+  return out.join("");
+}
+
+/* ---------- ZIP ---------- */
+async function inflateRaw(bytes) {
+  if (typeof DecompressionStream === "undefined") throw new Error("متصفحك مش بيدعم فك ضغط ZIP — ارفع الملفات واحدة واحدة");
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+async function unzip(buf) {
+  const u8 = new Uint8Array(buf), dv = new DataView(buf);
+  let eocd = -1;
+  const stop = Math.max(0, u8.length - 66000);
+  for (let i = u8.length - 22; i >= stop; i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error("الملف مش ZIP صالح — جرّب ترفعه تاني أو ارفع الملفات مباشرة");
+  const count = dv.getUint16(eocd + 10, true);
+  let off = dv.getUint32(eocd + 16, true);
+  if (count === 0xffff || off === 0xffffffff) throw new Error("الـZIP كبير جدًا أو بصيغة ZIP64 — فكّه على جهازك وارفع الملفات اللي محتاجها");
+  const entries = [];
+  for (let k = 0; k < count; k++) {
+    if (off + 46 > u8.length || dv.getUint32(off, true) !== 0x02014b50) break;
+    const method = dv.getUint16(off + 10, true);
+    const compSize = dv.getUint32(off + 20, true);
+    const uncompSize = dv.getUint32(off + 24, true);
+    const nameLen = dv.getUint16(off + 28, true);
+    const extraLen = dv.getUint16(off + 30, true);
+    const cmtLen = dv.getUint16(off + 32, true);
+    const localOff = dv.getUint32(off + 42, true);
+    const name = new TextDecoder("utf-8").decode(u8.subarray(off + 46, off + 46 + nameLen));
+    entries.push({ name, method, compSize, uncompSize, localOff });
+    off += 46 + nameLen + extraLen + cmtLen;
+  }
+  const out = [];
+  for (const en of entries) {
+    if (en.name.endsWith("/")) continue;
+    if (/(^|\/)(node_modules|\.git|__MACOSX|\.DS_Store)(\/|$)/.test(en.name)) continue;
+    if (/(^|\/)\./.test(en.name)) continue;
+    if (!langOf(en.name)) continue;
+    if (en.uncompSize > LIMITS.MAX_BYTES) continue;
+    if (en.method !== 0 && en.method !== 8) continue;
+    const lo = en.localOff;
+    if (lo + 30 > u8.length) continue;
+    const nl = dv.getUint16(lo + 26, true), el = dv.getUint16(lo + 28, true);
+    const start = lo + 30 + nl + el;
+    const raw = u8.subarray(start, start + en.compSize);
+    let data;
+    if (en.method === 0) data = raw;
+    else data = await inflateRaw(raw);
+    out.push({ name: en.name.replace(/^\.?\//, ""), text: new TextDecoder("utf-8").decode(data) });
+    if (out.length >= LIMITS.MAX_FILES) break;
+  }
+  return out;
+}
+
+/* ---------- collector ---------- */
+function collector() {
+  const out = [];
+  const per = new Map();
+  const MAX_PER_RULE = 12;
+  function add(f, line, sev, cat, rule, title, why, fix) {
+    const key = rule + "@" + f.name;
+    const c = (per.get(key) || 0) + 1;
+    per.set(key, c);
+    const ln = Math.max(1, Math.min(f.lines.length, line | 0));
+    if (c > MAX_PER_RULE) {
+      const agg = out.find((x) => x.agg && x.rule === rule && x.file === f.name);
+      if (agg) { agg.extra++; return; }
+      out.push({ file: f.name, line: ln, sev, cat, rule, title, why, fix, agg: true, extra: 1, snippet: snippet(f, ln) });
+      return;
+    }
+    out.push({ file: f.name, line: ln, sev, cat, rule, title, why, fix, snippet: snippet(f, ln) });
+  }
+  return { out, add };
+}
+
+/* ---------- HTML ---------- */
+const DEPRECATED = ["center", "font", "marquee", "blink", "big", "tt", "strike", "frame", "frameset", "applet", "acronym", "dir", "isindex"];
+function analyzeHTML(f, add, ctx) {
+  const masked = stripHtmlComments(f.text);
+  const lines = masked.split("\n");
+  const idx = makeIndex(masked);
+  const lineOf = (pos) => idx.lineAt(pos);
+
+  if (!/^\s*<!doctype\s+html/i.test(masked))
+    add(f, 1, "high", "comp", "html-doctype", "الصفحة من غير <!DOCTYPE html>",
+      "من غير تعريف النوع، المتصفح بيشتغل في «quirks mode» وده بيكسر تنسيقات كتير وبيغيّر طريقة حساب الأبعاد.",
+      "أضف <!DOCTYPE html> كأول سطر في الملف قبل <html>.");
+
+  const htmlTag = /<html\b([^>]*)>/i.exec(masked);
+  if (htmlTag && !/\blang\s*=/i.test(htmlTag[1]))
+    add(f, lineOf(htmlTag.index), "med", "a11y", "html-lang", "عنصر <html> من غير lang",
+      "قارئ الشاشة بيحتاج lang عشان ينطق النص صح، ومحركات البحث بتستخدمه في تحديد لغة الصفحة.",
+      "خليها <html lang=\"ar\" dir=\"rtl\"> — أو اللغة اللي محتواك بيها فعلًا.");
+
+  const titleM = /<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(masked);
+  if (!titleM || !titleM[1].trim())
+    add(f, titleM ? lineOf(titleM.index) : 1, "high", "a11y", "html-title", "الصفحة من غير عنوان <title>",
+      "العنوان هو اللي بيظهر في تاب المتصفح وفي نتيجة البحث. من غيره الصفحة بتظهر باسم الملف.",
+      "أضف <title>عنوان واضح للصفحة</title> جوه <head>.");
+
+  if (!/<meta[^>]+name\s*=\s*["']viewport["']/i.test(masked))
+    add(f, 1, "high", "comp", "html-viewport", "مفيش <meta viewport>",
+      "من غيره الموبايل بيعرض الصفحة بمقاس سطح المكتب ويصغّرها، فكل حاجة بتبقى صغيرة ومش قابلة للاستخدام.",
+      "أضف <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> جوه <head>.");
+
+  if (!/<meta[^>]+charset\s*=/i.test(masked))
+    add(f, 1, "med", "comp", "html-charset", "مفيش تعريف ترميز الحروف (charset)",
+      "من غير charset، الحروف العربية ممكن تظهر مشفّرة أو مربعات على أجهزة تانية.",
+      "أضف <meta charset=\"utf-8\"> كأول عنصر جوه <head>.");
+
+  if (!/<meta[^>]+name\s*=\s*["']description["']/i.test(masked))
+    add(f, 1, "low", "a11y", "html-desc", "مفيش وصف للصفحة (meta description)",
+      "الوصف هو النص اللي بيظهر تحت العنوان في نتيجة البحث. من غيره محركات البحث بتخترع مقتطف من الصفحة.",
+      "أضف <meta name=\"description\" content=\"سطرين بيوصفوا الصفحة\">.");
+
+  const vp = /<meta[^>]+name\s*=\s*["']viewport["'][^>]*>/i.exec(masked);
+  if (vp && /user-scalable\s*=\s*no|maximum-scale\s*=\s*1(\.0)?\b/i.test(vp[0]))
+    add(f, lineOf(vp.index), "med", "a11y", "html-zoom", "التكبير متقفل في إعدادات العرض",
+      "منع التكبير بيمنع أي حد نظره ضعيف إنه يقرا محتواك، وهو من أشهر مشاكل الوصول.",
+      "شيل user-scalable=no و maximum-scale من الـviewport وسيب المستخدم يكبّر.");
+
+  const depRe = new RegExp("<(" + DEPRECATED.join("|") + ")\\b", "gi");
+  lines.forEach((ln, i) => {
+    depRe.lastIndex = 0;
+    const dm = depRe.exec(ln);
+    if (dm) add(f, i + 1, "med", "comp", "html-deprecated", "عنصر HTML قديم: <" + dm[1].toLowerCase() + ">", "الوسم ده اتشال من مواصفات HTML الحديثة، وسلوكه في المتصفحات الجديدة مش مضمون.", "استبدله بعنصر حديث: <center> ← CSS text-align، <font> ← CSS، <marquee> ← CSS animations، <strike> ← <s>.");
+  });
+
+  lines.forEach((ln, i) => {
+    const imgs = ln.match(/<img\b[^>]*>/gi);
+    if (!imgs) return;
+    for (const tag of imgs) {
+      if (!/\balt\s*=/i.test(tag))
+        add(f, i + 1, "med", "a11y", "html-img-alt", "<img> من غير alt", "الصورة من غير alt مش بتتقرا لقارئ الشاشة، ولو مش حملت مفيش نص بديل يوضح معناها.", "أضف alt=\"وصف قصير للصورة\" — ولو الصورة ديكور خالص خليها alt=\"\".");
+      if (!/\b(width|height)\s*=/i.test(tag) && !/1x1|pixel|track/i.test(tag))
+        add(f, i + 1, "low", "perf", "html-img-size", "صورة من غير أبعاد محددة", "من غير width/height الصفحة بتتنطط وقت التحميل (CLS)، وده بيأثر على تجربة القراءة والقياس.", "حدد أبعاد الصورة أو استخدم aspect-ratio في CSS.");
+    }
+  });
+
+  lines.forEach((ln, i) => {
+    if (/\son[a-z]{3,}\s*=\s*["']/i.test(ln))
+      add(f, i + 1, "med", "sec", "html-inline-handler", "معالج حدث مكتوب جوه الوسم (onclick وغيرة)", "الكود المباشر ده بيمنع تفعيل سياسة أمان محتوى (CSP) قوية، وبيخلط المنطق بالشكل.", "شيل onclick واستخدم addEventListener في ملف JavaScript منفصل.");
+  });
+
+  lines.forEach((ln, i) => {
+    const as = ln.match(/<a\b[^>]*target\s*=\s*["']_blank["'][^>]*>/gi);
+    if (!as) return;
+    for (const tag of as) if (!/\brel\s*=\s*["'][^"']*noopener/i.test(tag))
+      add(f, i + 1, "high", "sec", "html-blank", "رابط بيفتح تاب جديد من غير rel=noopener", "الصفحة اللي بتفتح تقدر تتحكم في تابك عن طريق window.opener (reverse tabnabbing).", "أضف rel=\"noopener noreferrer\" على أي رابط فيه target=\"_blank\".");
+  });
+
+  lines.forEach((ln, i) => {
+    if (/(?:src|href|action)\s*=\s*["']http:\/\//i.test(ln) && !/xmlns/i.test(ln))
+      add(f, i + 1, "high", "sec", "html-http", "مورد بيتحمّل بـ http غير مشفّر", "على موقع https، أي مورد بـ http بيتبلوك (mixed content) أو بيكسر الأمان. وكمان الملف ممكن يتغيّر في الطريق.", "غيّر الرابط لـ https، أو حمّل المورد على سيرفرك.");
+  });
+
+  const ids = new Map();
+  const idRe = /\bid\s*=\s*["']([^"']+)["']/g;
+  let m;
+  while ((m = idRe.exec(masked))) {
+    const id = m[1];
+    ctx.htmlIds.add(id);
+    const ln = lineOf(m.index);
+    if (ids.has(id)) add(f, ln, "high", "err", "html-dup-id", "id مكرر في الصفحة: " + id, "الـid لازم يكون فريد. التكرار بيكسر getElementById وlabel for وروابط #hash، وبيخلي سلوك الصفحة غير متوقع.", "غيّر واحد منهم لاسم مختلف، ولو محتاج تجميع استخدم class.");
+    else ids.set(id, ln);
+  }
+  const clsRe = /\bclass\s*=\s*["']([^"']+)["']/g;
+  while ((m = clsRe.exec(masked))) m[1].split(/\s+/).forEach((c) => c && ctx.htmlClasses.add(c));
+
+  const headM = /<head\b[\s\S]*?<\/head>/i.exec(masked);
+  if (headM) {
+    const headText = headM[0];
+    const scRe = /<script\b[^>]*\bsrc\s*=[^>]*>/gi;
+    let sm;
+    while ((sm = scRe.exec(headText))) {
+      if (!/\b(defer|async|type\s*=\s*["']module["'])\b/i.test(sm[0]))
+        add(f, lineOf(headM.index + sm.index), "high", "perf", "html-blocking-script", "سكربت خارجي بيحبس تحميل الصفحة", "السكربت جوه <head> من غير defer بيوقف بناء الصفحة لحد ما يتحمّل ويتنفّذ، فالمستخدم بيشوف شاشة فاضية.", "أضف defer للسكربت (أو async لو مستقل)، أو حطّه قبل </body>.");
+    }
+  }
+
+  lines.forEach((ln, i) => {
+    const sc = ln.match(/<script\b[^>]*src\s*=\s*["']https?:\/\/[^"']+["'][^>]*>/gi);
+    if (!sc) return;
+    for (const tag of sc) if (!/\bintegrity\s*=/i.test(tag))
+      add(f, i + 1, "low", "sec", "html-sri", "سكربت خارجي من غير تحقق سلامة (integrity)", "من غير SRI، لو الـCDN نفسه اتخترق يقدر يحقن كود في صفحتك.", "أضف integrity=\"sha384-...\" و crossorigin=\"anonymous\" للسكربت.");
+  });
+
+  const labelFor = new Set();
+  const lblRe = /<label\b[^>]*\bfor\s*=\s*["']([^"']+)["']/gi;
+  while ((m = lblRe.exec(masked))) labelFor.add(m[1]);
+  const inRe = /<input\b[^>]*>/gi;
+  while ((m = inRe.exec(masked))) {
+    const tag = m[0];
+    if (/type\s*=\s*["'](hidden|submit|button|reset|image)["']/i.test(tag)) continue;
+    const idM = /\bid\s*=\s*["']([^"']+)["']/i.exec(tag);
+    const hasAria = /aria-label\s*=|aria-labelledby\s*=|title\s*=/i.test(tag);
+    const wrapped = false;
+    if (!hasAria && !(idM && labelFor.has(idM[1])))
+      add(f, lineOf(m.index), "med", "a11y", "html-input-label", "حقل إدخال من غير تسمية (label)", "قارئ الشاشة مش هيعرف الحقل ده بياخد إيه، والمستخدم بيضطر يخمّن.", "أضف <label for=\"id الحقل\">النص</label> أو aria-label.");
+  }
+
+  const h1s = masked.match(/<h1\b/gi) || [];
+  if (h1s.length === 0) add(f, 1, "low", "a11y", "html-h1-missing", "مفيش عنوان رئيسي <h1>", "كل صفحة محتاجة عنوان رئيسي واحد يوضح موضوعها لقارئ الشاشة ولمحركات البحث.", "خلي عنوان الصفحة <h1>، وباقي العناوين <h2>/<h3>.");
+  else if (h1s.length > 1) add(f, lineOf(masked.search(/<h1\b/i)), "low", "a11y", "html-h1-multi", "أكتر من <h1> في نفس الصفحة (" + h1s.length + ")", "تعدد العناوين الرئيسية بيلخبط ترتيب المحتوى لقارئ الشاشة.", "سيب <h1> واحد للعنوان الأساسي، وخلي الباقي <h2>.");
+
+  const inlineStyles = (masked.match(/\sstyle\s*=\s*["']/gi) || []).length;
+  if (inlineStyles > 8)
+    add(f, lineOf(masked.search(/\sstyle\s*=\s*["']/i)), "low", "maint", "html-inline-style", "أنماط مكتوبة جوه الوسوم (" + inlineStyles + " مرة)", "ستايل مباشر كتير بيمنع التعديل السريع وبيكسر الوضع الليلي والتخصيص.", "انقل الأنماط لملف CSS أو استخدم classes.");
+
+  lines.forEach((ln, i) => {
+    if (/href\s*=\s*["'](?:#|javascript:)/i.test(ln))
+      add(f, i + 1, "low", "a11y", "html-empty-link", "رابط مش بيوصل لحتة (# أو javascript:)", "الروابط دي مش بتشتغل بلوحة المفاتيح ولا بتتقرا كرابط حقيقي، وبتخبّط المستخدم.", "لو الزر بيعمل حاجة استخدم <button>، ولو رابط حقيقي حط له عنوان.");
+  });
+
+  lines.forEach((ln, i) => {
+    const ifr = ln.match(/<iframe\b[^>]*>/gi);
+    if (!ifr) return;
+    for (const tag of ifr) if (!/\btitle\s*=/i.test(tag))
+      add(f, i + 1, "med", "a11y", "html-iframe-title", "<iframe> من غير title", "الإطار بيتقرا لمستخدم قارئ الشاشة كـ«إطار» من غير أي وصف.", "أضف title=\"وصف المحتوى اللي جوه الإطار\".");
+  });
+
+  if (/<form\b/i.test(masked)) {
+    const btnRe = /<button\b[^>]*>/gi;
+    while ((m = btnRe.exec(masked))) {
+      if (!/\btype\s*=/i.test(m[0]))
+        add(f, lineOf(m.index), "med", "err", "html-button-type", "<button> من غير type جوه صفحة فيها فورم", "الافتراضي هو type=submit، فأي زر جانبي ممكن يبعت الفورم بالغلط.", "حدد النوع بوضوح: type=\"button\" أو type=\"submit\".");
+    }
+  }
+
+  if (/http-equiv\s*=\s*["']X-UA-Compatible/i.test(masked))
+    add(f, lineOf(masked.search(/http-equiv\s*=\s*["']X-UA-Compatible/i)), "low", "maint", "html-xua", "وسم X-UA-Compatible قديم", "الوسم ده كان لـInternet Explorer ومش ليه أي تأثير في المتصفحات الحديثة.", "شيله من <head>.");
+}
+
+/* ---------- توافق المتصفحات ---------- */
+const COMPAT = {
+  js: [
+    { k: "opt-chain", re: /\?\.[A-Za-z_$([]/, label: "Optional chaining (?. )", c: 80, s: 13.1, f: 74 },
+    { k: "nullish", re: /\?\?(?!\=)/, label: "Nullish coalescing (??)", c: 80, s: 13.1, f: 74 },
+    { k: "logical-assign", re: /(\?\?=|\|\|=|&&=)/, label: "Logical assignment (??= ||= &&=)", c: 85, s: 14, f: 79 },
+    { k: "class-private", re: /(^|[\s;{(])#[A-Za-z_$][\w$]*\s*[=(;]/, label: "Private class fields (#x)", c: 74, s: 14.1, f: 90 },
+    { k: "array-at", re: /\.at\s*\(/, label: "Array.prototype.at()", c: 92, s: 15.4, f: 90 },
+    { k: "replace-all", re: /\.replaceAll\s*\(/, label: "String.replaceAll()", c: 85, s: 13.1, f: 77 },
+    { k: "object-hasown", re: /Object\.hasOwn\s*\(/, label: "Object.hasOwn()", c: 93, s: 15.4, f: 92 },
+    { k: "structured-clone", re: /structuredClone\s*\(/, label: "structuredClone()", c: 98, s: 15.4, f: 94 },
+    { k: "find-last", re: /\.findLast(Index)?\s*\(/, label: "Array.findLast()", c: 97, s: 15.4, f: 104 },
+    { k: "intl-segmenter", re: /Intl\.Segmenter/, label: "Intl.Segmenter", c: 87, s: 14.1, f: 125 },
+    { k: "regexp-lookbehind", re: /\(\?<[=!]/, label: "RegExp lookbehind", c: 62, s: 16.4, f: 78 },
+    { k: "all-settled", re: /Promise\.allSettled/, label: "Promise.allSettled()", c: 76, s: 13, f: 71 },
+    { k: "match-all", re: /\.matchAll\s*\(/, label: "String.matchAll()", c: 73, s: 13, f: 67 },
+    { k: "global-this", re: /globalThis/, label: "globalThis", c: 71, s: 12.1, f: 65 },
+    { k: "weak-ref", re: /new\s+WeakRef\s*\(/, label: "WeakRef", c: 84, s: 14.1, f: 79 },
+    { k: "bigint", re: /\b\d+n\b/, label: "BigInt literals (1n)", c: 67, s: 14, f: 68 },
+    { k: "array-flat", re: /\.flatMap?\s*\(/, label: "Array.flat / flatMap", c: 69, s: 12, f: 62 }
+  ],
+  css: [
+    { k: "has", re: /:has\(/, label: ":has()", c: 105, s: 15.4, f: 121 },
+    { k: "container", re: /@container|container-type\s*:/, label: "Container queries", c: 105, s: 16, f: 110 },
+    { k: "color-mix", re: /color-mix\s*\(/, label: "color-mix()", c: 111, s: 16.2, f: 113 },
+    { k: "is-where", re: /:(is|where)\(/, label: ":is() / :where()", c: 88, s: 14, f: 78 },
+    { k: "aspect-ratio", re: /aspect-ratio\s*:/, label: "aspect-ratio", c: 88, s: 15, f: 89 },
+    { k: "dvh", re: /\d(dvh|svh|lvh)\b/, label: "وحدات dvh / svh / lvh", c: 108, s: 15.4, f: 101 },
+    { k: "backdrop", re: /backdrop-filter\s*:/, label: "backdrop-filter", c: 76, s: 18, f: 103 },
+    { k: "layer", re: /@layer\b/, label: "@layer", c: 99, s: 15.4, f: 97 },
+    { k: "subgrid", re: /subgrid/, label: "subgrid", c: 117, s: 16, f: 71 },
+    { k: "text-wrap", re: /text-wrap\s*:\s*balance/, label: "text-wrap: balance", c: 114, s: 17.5, f: 121 },
+    { k: "field-sizing", re: /field-sizing\s*:/, label: "field-sizing", c: 123, s: 26, f: 0 },
+    { k: "anchor", re: /anchor-name\s*:|position-anchor\s*:/, label: "CSS anchor positioning", c: 125, s: 26, f: 0 },
+    { k: "view-transition", re: /view-transition-name\s*:/, label: "View Transitions", c: 111, s: 18, f: 0 },
+    { k: "sticky", re: /position\s*:\s*sticky/, label: "position: sticky", c: 56, s: 13, f: 59 }
+  ]
+};
+function detectCompat(masked, kind) {
+  const idx = makeIndex(masked);
+  const found = [];
+  for (const ft of COMPAT[kind] || []) {
+    const m = ft.re.exec(masked);
+    if (m) found.push({ ...ft, line: idx.lineAt(m.index) });
+  }
+  return found;
+}
+
+/* ---------- CSS ---------- */
+function parseColor(v) {
+  if (!v) return null;
+  v = v.trim().toLowerCase();
+  let m = /^#([0-9a-f]{3})$/.exec(v);
+  if (m) return [0, 1, 2].map((i) => parseInt(m[1][i] + m[1][i], 16));
+  m = /^#([0-9a-f]{6})$/.exec(v);
+  if (m) return [0, 2, 4].map((i) => parseInt(m[1].substr(i, 2), 16));
+  m = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)\s*(?:[,/]\s*([\d.]+))?/.exec(v);
+  if (m) { if (m[4] !== undefined && parseFloat(m[4]) < 0.5) return null; return [+m[1], +m[2], +m[3]]; }
+  return null;
+}
+function relLum(rgb) {
+  const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+  return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]);
+}
+function contrastRatio(a, b) {
+  const l1 = relLum(a), l2 = relLum(b);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+function analyzeCSS(f, add, ctx) {
+  const code = stripCssComments(f.text);
+  const idx = makeIndex(code);
+  const ruleRe = /([^{}]+)\{([^{}]*)\}/g;
+  let m;
+  let rules = 0, important = 0;
+  const selectors = new Map();
+  const unused = [];
+  const compatSeen = new Set();
+  const compat = detectCompat(code, "css");
+
+  while ((m = ruleRe.exec(code))) {
+    const sel = m[1].trim().replace(/\s+/g, " ");
+    const body = m[2];
+    if (!sel || sel.startsWith("@")) continue;
+    rules++;
+    const line = idx.lineAt(m.index);
+
+    if (!body.trim())
+      add(f, line, "low", "maint", "css-empty", "قاعدة CSS فاضية", "قاعدة من غير أي خاصية — كود ميت بيتقري كل مرة من غير فايدة.", "امسح القاعدة أو اكتب فيها الخصائص المطلوبة.");
+
+    const imp = (body.match(/!\s*important/gi) || []).length;
+    important += imp;
+
+    if (/outline\s*:\s*(none|0)\b/i.test(body) && !/:focus-visible/.test(sel))
+      add(f, line, "med", "a11y", "css-outline", "إزالة إطار التركيز (outline) من غير بديل", "من غير outline، اللي بيتنقل بلوحة المفاتيح مش هيشوف هو واقف فين.", "شيل outline:none، أو حط بديل واضح في :focus-visible.");
+
+    if (/expression\s*\(/i.test(body))
+      add(f, line, "crit", "sec", "css-expression", "استخدام CSS expression()", "ده بيسمح بتشغيل JavaScript من جوه CSS، ومتعطّل أو خطير في كل المتصفحات الحديثة.", "امسحها واعمل الحساب في JavaScript أو بـCSS حديثة.");
+
+    if (/url\(\s*["']?http:\/\//i.test(body))
+      add(f, line, "high", "sec", "css-http", "مورد http غير مشفّر في CSS", "على موقع https المورد ده بيتبلوك أو بيكسر الأمان.", "استخدم https أو حمّل المورد على سيرفرك.");
+
+    if (/\b100vw\b/.test(body))
+      add(f, line, "low", "comp", "css-100vw", "عرض 100vw ممكن يعمل سكرول أفقي", "100vw بيحسب عرض الشاشة من غير شريط التمرير، فبيطلع سكرول أفقي بسيط في بعض الأجهزة.", "استخدم width:100% أو 100dvw مع box-sizing:border-box.");
+
+    const fw = /(?:^|[;{\s])width\s*:\s*(\d{3,4})px/i.exec(body);
+    if (fw && +fw[1] >= 900 && !/max-width\s*:/i.test(body))
+      add(f, line, "low", "comp", "css-fixed-width", "عرض ثابت بالبكسل (" + fw[1] + "px)", "العرض الثابت بيكسر التصميم على الموبايل والشاشات الصغيرة.", "استبدله بـ max-width:100% أو نسب مئوية أو min().");
+
+    const vp = /-(webkit|moz|ms|o)-(border-radius|box-shadow|transition|transform|animation|flex|user-select|appearance|background-clip|mask)\b/.exec(body);
+    if (vp)
+      add(f, line, "low", "maint", "css-prefix", "بادئة بائع قديمة (-" + vp[1] + "-)", "الخاصية دي مدعومة من غير بادئة في كل المتصفحات الحديثة، والبادئة بتزوّد حجم الملف.", "شيل البادئة القديمة وسيب الخاصية القياسية.");
+
+    const zi = /z-index\s*:\s*(-?\d+)/i.exec(body);
+    if (zi && Math.abs(+zi[1]) > 9999)
+      add(f, line, "low", "maint", "css-zindex", "z-index ضخم (" + zi[1] + ")", "أرقام z-index الكبيرة بتخلي ترتيب الطبقات مستحيل تتحكم فيه بعدين.", "استخدم طبقات منظمة (10، 100، 1000) أو متغيرات CSS.");
+
+    const combinators = (sel.match(/\s[>+~]\s|(?<!\s)[>+~](?!\s)/g) || []).length;
+    if (combinators >= 3)
+      add(f, line, "low", "maint", "css-specificity", "محدد طويل ومتشعّب", "المحددات الطويلة بتزوّد الأولوية وتخلي التعديل بعدها محتاج !important.", "قصّر المحدد أو استخدم class واحد واضح.");
+
+    const colorM = /(?:^|[;{\s])color\s*:\s*([^;}]+)/i.exec(body);
+    const bgM = /(?:^|[;{\s])background(?:-color)?\s*:\s*([^;}]+)/i.exec(body);
+    if (colorM && bgM) {
+      const fg = parseColor(colorM[1]);
+      const bg = parseColor(bgM[1]);
+      if (fg && bg) {
+        const cr = contrastRatio(fg, bg);
+        if (cr < 4.5)
+          add(f, line, "med", "a11y", "css-contrast", "تباين ألوان ضعيف (" + cr.toFixed(2) + ":1)", "النسبة أقل من 4.5:1، وده الحد الأدنى المقبول لنص عادي حسب WCAG. الكلام هيبقى صعب على أصحاب النظر الضعيف.", "غمّق لون النص أو افتح لون الخلفية لحد ما النسبة توصل 4.5:1 على الأقل.");
+      }
+    }
+
+    if (ctx.htmlClasses.size && !sel.includes("@")) {
+      const classRe = /\.(-?[_a-zA-Z][\w-]*)/g;
+      let cm;
+      while ((cm = classRe.exec(sel))) {
+        const name = cm[1];
+        if (/^\d/.test(name)) continue;
+        if (!selectors.has(name)) selectors.set(name, line);
+      }
+    }
+  }
+
+  if (important > 3)
+    add(f, idx.lineAt(code.search(/!\s*important/i)), "med", "maint", "css-important", "استخدام !important " + important + " مرة", "!important بيكسر تسلسل الأنماط وبيخلي أي تعديل بعدها محتاج !important تاني.", "قلّل الاعتماد عليه واستخدم ترتيب أو أولوية محددات مناسبة.");
+
+  if (ctx.htmlClasses.size) {
+    for (const [name, line] of selectors) {
+      if (!ctx.htmlClasses.has(name) && !ctx.htmlIds.has(name)) unused.push({ name, line });
+    }
+    if (unused.length) {
+      const sample = unused.slice(0, 4).map((u) => "." + u.name).join("، ");
+      add(f, unused[0].line, unused.length > 8 ? "med" : "low", "perf", "css-unused",
+        unused.length + " محدد CSS مش مستخدم في أي ملف HTML",
+        "كلاس معرّف في CSS ومش موجود في أي HTML في المشروع: " + sample + (unused.length > 4 ? " وغيرهم" : "") + ". الكود الميت بيزوّد حجم الملف وبيبطّي التحليل البصري.",
+        "امسح المحددات دي، أو لو بتتضاف من JavaScript شوف إزاي بتتحقن (classList.add).");
+    }
+  }
+
+  for (const ft of compat) {
+    if (compatSeen.has(ft.k)) continue;
+    compatSeen.add(ft.k);
+    if (ft.c >= 100 || ft.f === 0) {
+      const support = "Chrome " + ft.c + "+ · Safari " + ft.s + "+ · " + (ft.f ? "Firefox " + ft.f + "+" : "Firefox لسه مش مدعوم");
+      add(f, ft.line, (ft.c >= 115 || ft.f === 0) ? "med" : "low", "comp", "compat-" + ft.k,
+        "ميزة حديثة: " + ft.label, "الكود بيستخدم " + ft.label + "، والدعم بيبدأ من " + support + ". المتصفحات الأقدم بتتجاهل الخاصية أو بترمي خطأ.",
+        "لو محتاج دعم أقدم، غلّفها بـ@supports أو استخدم بديل متوافق.");
+    }
+  }
+  f.cssRules = rules;
+  f.compat = compat;
+}
+
+/* ---------- JavaScript ---------- */
+function bracketReport(masked) {
+  const stack = [];
+  const pairs = { ")": "(", "]": "[", "}": "{" };
+  const idx = makeIndex(masked);
+  for (let i = 0; i < masked.length; i++) {
+    const c = masked[i];
+    if (c === "(" || c === "[" || c === "{") stack.push({ c, i });
+    else if (c === ")" || c === "]" || c === "}") {
+      const top = stack.pop();
+      if (!top || top.c !== pairs[c]) return { line: idx.lineAt(i), msg: "قوس مقفول من غير فتح: " + c };
+    }
+  }
+  if (stack.length) { const t = stack[stack.length - 1]; return { line: idx.lineAt(t.i), msg: "قوس مفتوح ومش مقفول: " + t.c }; }
+  return null;
+}
+function analyzeJS(f, add) {
+  const code = f.text;
+  const masked = maskJs(code);
+  const lines = masked.split("\n");
+  const rawLines = f.lines;
+  const idx = makeIndex(masked);
+  const lineOf = (p) => idx.lineAt(p);
+
+  const isModule = /^\s*(import|export)\s/m.test(masked);
+  let syn = null;
+  if (!isModule) {
+    try { new Function(code); } catch (e) { syn = e && e.message ? e.message : String(e); }
+    if (syn && /await is only valid|Cannot use import statement|Unexpected token 'export'/i.test(syn)) syn = null;
+  }
+  const br = bracketReport(masked);
+  if (syn || br) {
+    const ln = br ? br.line : 1;
+    add(f, ln, "crit", "err", "js-syntax", "خطأ يمنع تشغيل الملف",
+      "المحرك مش قادر يفهم الملف ده كصياغة" + (syn ? ": " + syn : "") + (br ? " — وكمان " + br.msg : "") + ". أي خطأ زي ده بيوقف الملف كله عن الشغل.",
+      "راجع السطر ده: أقواس ناقصة أو زيادة، فاصلة أو نقطة زيادة، أو كلمة محجوزة مستخدمة كاسم.");
+  }
+
+  if (/\beval\s*\(/.test(masked))
+    add(f, lineOf(masked.search(/\beval\s*\(/)), "crit", "sec", "js-eval", "استخدام eval()", "eval بينفّذ أي نص ككود. لو النص ده جاي من المستخدم أو من رابط، ده باب مباشر لتنفيذ كود خبيث (XSS).", "استبدله بتحليل JSON.parse لو البيانات JSON، أو بدالة مخصصة للحالات اللي محتاجها.");
+
+  if (/new\s+Function\s*\(/.test(masked))
+    add(f, lineOf(masked.search(/new\s+Function\s*\(/)), "crit", "sec", "js-new-function", "استخدام new Function()", "نفس خطر eval: تحويل نص لكود قابل للتنفيذ، وبيتعطّل مع أي سياسة أمان محتوى صارمة.", "ابني المنطق بدوال عادية أو جدول إعدادات بدل توليد كود.");
+
+  lines.forEach((ln, i) => {
+    if (/\b(setTimeout|setInterval)\s*\(\s*["']/.test(ln))
+      add(f, i + 1, "high", "sec", "js-timer-string", "setTimeout/setInterval بنص كود", "تمرير نص بدل دالة بيشتغل زي eval تمامًا، وبيتنفّذ في السياق العام.", "مرّر دالة: setTimeout(() => { ... }, 100).");
+  });
+
+  lines.forEach((ln, i) => {
+    if (/\.(innerHTML|outerHTML)\s*(\+=|=)/.test(ln) || /insertAdjacentHTML\s*\(/.test(ln))
+      add(f, i + 1, "high", "sec", "js-innerhtml", "كتابة HTML مباشرة (innerHTML / insertAdjacentHTML)", "لو النص ده فيه أي جزء جاي من المستخدم أو من رابط، المتصفح هيفسّره كـHTML وينفّذ أي <script> أو onerror — ده أشهر مسار XSS.", "استخدم textContent للنص، أو ابنِ العناصر بـcreateElement، أو نظّف المدخل بمكتبة موثوقة قبل الحقن.");
+    if (/document\.write\s*\(/.test(ln))
+      add(f, i + 1, "high", "perf", "js-doc-write", "استخدام document.write()", "بيوقف تحميل الصفحة وبيمسح المحتوى لو اتنفّذ بعد التحميل، وبيبطّي الظهور بشكل ملحوظ.", "ابنِ العناصر بـDOM أو استخدم insertAdjacentHTML في مكان محدد.");
+  });
+
+  const secretRe = /(api[_-]?key|apikey|secret|token|password|passwd|pwd|access[_-]?key|private[_-]?key|client[_-]?secret)\s*[:=]\s*["'][^"'\s]{8,}["']/i;
+  rawLines.forEach((ln, i) => {
+    if (/process\.env|import\.meta\.env|your[_-]|xxxx|example|placeholder|change[_-]?me|\$\{/i.test(ln)) return;
+    if (secretRe.test(ln) || /AKIA[0-9A-Z]{16}/.test(ln) || /\bsk-[A-Za-z0-9]{20,}/.test(ln))
+      add(f, i + 1, "crit", "sec", "js-secret", "مفتاح أو سر مكتوب جوه الكود", "أي حد يفتح الموقع يقدر يقرا الملف ويشوف المفتاح ده — والمفاتيح المكتوبة في كود الواجهة بتتسرّب أكيد.", "شيل المفتاح فورًا، جدّده، وخلّي النداء يعدّي على سيرفرك أو متغير بيئة.");
+  });
+
+  rawLines.forEach((ln, i) => {
+    if (/["']http:\/\/[^"']+["']/.test(ln) && !/localhost|127\.0\.0\.1|w3\.org|schemas\./i.test(ln))
+      add(f, i + 1, "high", "sec", "js-http", "طلب بـ http غير مشفّر", "الطلب ده ممكن يتعرض للاعتراض أو يتبلوك على صفحة https.", "استخدم https للعنوان ده.");
+  });
+
+  const cons = [];
+  lines.forEach((ln, i) => { if (/console\.(log|debug|info|warn|error|table)\s*\(/.test(ln)) cons.push(i + 1); });
+  cons.slice(0, 12).forEach((ln) => add(f, ln, "low", "maint", "js-console", "سطر console متسايب في الكود", "مخرجات التشخيص في الإنتاج بتكشف تفاصيل داخلية وبتزوّد ضوضاء الكونسول.", "شيل سطور console، أو اربطها بشرط بيئة تطوير."));
+  if (cons.length > 12) add(f, cons[12], "low", "maint", "js-console", "سطور console كتير (" + cons.length + ")", "المشروع فيه " + cons.length + " سطر تشخيص متسايب.", "شيلها كلها أو غلّفها في دالة logger بتتقفل في الإنتاج.");
+
+  lines.forEach((ln, i) => {
+    if (/\bdebugger\b/.test(ln)) add(f, i + 1, "high", "maint", "js-debugger", "سطر debugger متسايب", "ده بيوقف تنفيذ الكود لو أدوات المطوّر مفتوحة، والمستخدم هيشوف الصفحة «معلّقة».", "امسح السطر قبل النشر.");
+    if (/\balert\s*\(/.test(ln)) add(f, i + 1, "low", "maint", "js-alert", "استخدام alert()", "alert بيوقف كل حاجة على الصفحة وشكله مش احترافي على الموبايل.", "استخدم إشعار داخلي في الصفحة (toast) بدل alert.");
+    if (/\bwith\s*\(/.test(ln)) add(f, i + 1, "high", "err", "js-with", "استخدام with()", "with ممنوع في الوضع الصارم وبيخلي معرفة مصدر المتغيرات مستحيلة، وده مصدر أخطاء صامتة.", "استبدله بمتغير محلي واضح.");
+  });
+
+  const eq = [];
+  lines.forEach((ln, i) => { if (/(^|[^=!<>])(==|!=)([^=]|$)/.test(ln)) eq.push(i + 1); });
+  if (eq.length) add(f, eq[0], "low", "maint", "js-loose-eq", "مقارنة غير صارمة (== أو !=) " + eq.length + " مرة", "المقارنة غير الصارمة بتعمل تحويل نوع تلقائي، فمثلًا 0 == '' بتطلع true وده بيكسر الشروط.", "استخدم === و !== في كل المقارنات.");
+
+  const varLines = [];
+  lines.forEach((ln, i) => { if (/\bvar\s+[A-Za-z_$]/.test(ln)) varLines.push(i + 1); });
+  if (varLines.length) add(f, varLines[0], "low", "maint", "js-var", "استخدام var " + varLines.length + " مرة", "var مالهاش نطاق كتلي (block scope)، فبتتسرّب من البلوكات وبتحصل أخطاء نادرة صعبة التتبع.", "استبدلها بـconst، أو let لو القيمة بتتغيّر.");
+
+  if (!isModule && !/^\s*["']use strict["']/m.test(masked))
+    add(f, 1, "low", "maint", "js-strict", "الملف من غير \"use strict\"", "من غير الوضع الصارم، المتصفح بيسمح بأخطاء صامتة زي تعريف متغير من غير إعلان أو حذف خاصية مش مسموحة.", "أضف \"use strict\" في أول الملف أو استخدم وحدة (module).");
+
+  lines.forEach((ln, i) => {
+    if (/catch\s*\([^)]*\)\s*\{\s*\}/.test(ln))
+      add(f, i + 1, "med", "err", "js-empty-catch", "catch فاضي بياكل الخطأ", "الخطأ بيتمسك ومفيش أي تسجيل أو تعامل، فالمشكلة بتحصل في صمت ومحدش يعرف بيها.", "سجّل الخطأ على الأقل: catch (e) { console.error(e); } أو عالج الحالة.");
+    if (/\bparseInt\s*\(\s*[^,)]+\)/.test(ln))
+      add(f, i + 1, "low", "err", "js-parseint", "parseInt من غير أساس (radix)", "من غير تحديد الأساس، parseInt بيفسّر الأرقام اللي بتبدأ بـ0 أو 0x بشكل مختلف بين الحالات.", "حدد الأساس: parseInt(value, 10).");
+    if (/addEventListener\s*\(\s*["'](scroll|wheel|touchstart|touchmove)["']\s*,\s*(?!\{)/.test(ln))
+      add(f, i + 1, "low", "perf", "js-passive", "مستمع أحداث تمرير من غير passive", "المستمع ده بيمنع المتصفح من تحسين التمرير، فالصفحة بتبقى أبطأ على الموبايل.", "أضف { passive: true } لو مش هتمنع السلوك الافتراضي.");
+  });
+
+  const todo = [];
+  rawLines.forEach((ln, i) => { if (/\/\/\s*(TODO|FIXME|HACK|XXX)/i.test(ln)) todo.push(i + 1); });
+  if (todo.length) add(f, todo[0], "low", "maint", "js-todo", "ملاحظات مفتوحة في الكود (" + todo.length + ")", "فيه TODO/FIXME متسايبين، وغالبًا معناهم شغل ناقص أو مشكلة معروفة.", "راجعهم وحوّلهم لمهام حقيقية بدل ما تنساهم في الكود.");
+
+  const longL = [];
+  rawLines.forEach((ln, i) => { if (ln.length > 300) longL.push(i + 1); });
+  if (longL.length) add(f, longL[0], "low", "maint", "js-long-line", "سطور طويلة جدًا (" + longL.length + ")", "السطر الطويل بيصعّب المراجعة والفرق بين النسخ، وغالبًا معناه كود مضغوط أو منطق متراكم.", "قسّم السطر على أكتر من سطر أو فكّك المنطق لدوال صغيرة.");
+
+  let depth = 0, maxDepth = 0, deepLine = 1;
+  lines.forEach((ln, i) => {
+    for (const ch of ln) {
+      if (ch === "{") { depth++; if (depth > maxDepth) { maxDepth = depth; deepLine = i + 1; } }
+      else if (ch === "}") depth = Math.max(0, depth - 1);
+    }
+  });
+  if (maxDepth >= 9)
+    add(f, deepLine, "low", "maint", "js-nesting", "تداخل عميق (" + maxDepth + " مستويات)", "التداخل الكتير بيخلي الكود صعب يتقرا ويتختبر، وبيعطّل القراءة السريعة للمنطق.", "استخدم return مبكر (early return) أو افصل الجزء الداخلي في دالة.");
+
+  const compat = detectCompat(masked, "js");
+  const seen = new Set();
+  for (const ft of compat) {
+    if (seen.has(ft.k)) continue;
+    seen.add(ft.k);
+    if (ft.c >= 100 || ft.f === 0) {
+      const support = "Chrome " + ft.c + "+ · Safari " + ft.s + "+ · " + (ft.f ? "Firefox " + ft.f + "+" : "Firefox لسه مش مدعوم");
+      add(f, ft.line, (ft.c >= 115 || ft.f === 0) ? "med" : "low", "comp", "compat-" + ft.k,
+        "ميزة حديثة: " + ft.label, "الكود بيستخدم " + ft.label + "، والدعم بيبدأ من " + support + ". المتصفح الأقدم بيرمي خطأ صياغة وبيوقف الملف كله.",
+        "لو محتاج دعم أقدم، حوّل الصياغة لصيغة متوافقة (transpile) أو استخدم بديل.");
+    }
+  }
+  f.compat = compat;
+}
+
+/* ---------- Python ---------- */
+function analyzePY(f, add) {
+  const code = f.text;
+  const masked = maskPy(code);
+  const lines = masked.split("\n");
+  const rawLines = f.lines;
+  const idx = makeIndex(masked);
+  const lineOf = (p) => idx.lineAt(p);
+
+  const tabs = lines.filter((l) => /^\t/.test(l)).length;
+  const spaces = lines.filter((l) => /^ {2,}/.test(l)).length;
+  if (tabs > 0 && spaces > 0)
+    add(f, 1, "high", "err", "py-indent", "خلط تاب مع مسافات في الإزاحة", "Python بيرفض الملف كله لو الإزاحة مختلطة (TabError) أو بيفسّرها بشكل مختلف — وده أشهر سبب لخطأ «unexpected indent».", "اختار المسافات (4) بس، وشيل كل تاب من الملف.");
+
+  const br = bracketReport(masked);
+  if (br) add(f, br.line, "crit", "err", "py-syntax", "قوس غير متوازن", br.msg + " — ده بيمنع الملف من الشغل تمامًا.", "راجع الأقواس في السطر ده وفي الأسطر اللي قبله.");
+
+  lines.forEach((ln, i) => {
+    if (/^\s*except\s*:/.test(ln))
+      add(f, i + 1, "med", "err", "py-bare-except", "except من غير نوع استثناء", "ده بيمسك كل حاجة حتى Ctrl+C وأخطاء النظام، فبيخفي المشاكل الحقيقية وبيصعّب إيقاف البرنامج.", "حدد النوع: except ValueError: أو على الأقل except Exception as e: مع تسجيل.");
+    if (/^\s*except[^:]*:\s*pass\s*$/.test(ln))
+      add(f, i + 1, "med", "err", "py-except-pass", "except بيعمل pass (بيبلع الخطأ)", "الخطأ بيتمسك ومش بيتسجل، فالكود بيكمل بحالة غلط ومحدش يعرف ليه.", "سجّل الخطأ على الأقل، أو اتعامل مع الحالة صريح.");
+    if (/\b(eval|exec)\s*\(/.test(ln))
+      add(f, i + 1, "crit", "sec", "py-eval", "استخدام eval/exec", "تنفيذ نص ككود. لو النص فيه أي جزء من المستخدم، ده تنفيذ كود عن بعد (RCE).", "استخدم ast.literal_eval للبيانات البسيطة، أو دوال محددة بدل التقييم النصي.");
+    if (/\bos\.system\s*\(/.test(ln))
+      add(f, i + 1, "high", "sec", "py-os-system", "استخدام os.system", "بيمرّر الأمر للشل، فأي إدخال مستخدم داخل الأمر ممكن ينفّذ أوامر إضافية.", "استخدم subprocess.run([...]) بقائمة وسائط من غير shell.");
+    if (/shell\s*=\s*True/.test(ln))
+      add(f, i + 1, "crit", "sec", "py-shell-true", "subprocess بـ shell=True", "ده بيفتح باب حقن الأوامر (command injection) لو أي جزء من الأمر جاي من المستخدم.", "شيل shell=True ومرّر قائمة: subprocess.run([\"ls\", \"-l\"]).");
+    if (/pickle\.loads?\s*\(/.test(ln))
+      add(f, i + 1, "high", "sec", "py-pickle", "تحميل pickle من مصدر غير موثوق", "pickle بينفّذ كود وقت التحميل، فملف واحد خبيث معناه تنفيذ كود على السيرفر.", "استخدم JSON أو صيغة بيانات آمنة للملفات اللي بتستقبلها.");
+    if (/\byaml\.load\s*\(/.test(ln) && !/Loader\s*=\s*(yaml\.)?(Safe|CSafe)/.test(ln))
+      add(f, i + 1, "high", "sec", "py-yaml", "yaml.load من غير SafeLoader", "التحميل الافتراضي يقدر ينشئ كائنات Python اعتباطية من الملف.", "استخدم yaml.safe_load() أو Loader=yaml.SafeLoader.");
+    if (/verify\s*=\s*False/.test(ln))
+      add(f, i + 1, "high", "sec", "py-verify-false", "تعطيل التحقق من شهادة SSL", "الاتصال بقى مكشوف لعملية اعتراض (MITM) رغم إنه https.", "شيل verify=False، ولو المشكلة في شهادة محلية حط مسار الشهادة الصح.");
+    if (/^\s*from\s+\S+\s+import\s+\*/.test(ln))
+      add(f, i + 1, "low", "maint", "py-star-import", "import * بيجيب كل الأسماء", "بيغطي على الأسماء اللي في ملفك وبيخلي مصدر كل دالة غير واضح.", "استورد الأسماء اللي محتاجها بس.");
+    if (/\bprint\s*\(/.test(ln))
+      add(f, i + 1, "low", "maint", "py-print", "print في الكود", "الطباعة المباشرة مش مناسبة للإنتاج: مفيش مستويات ولا وقت ولا إمكانية تقفيلها.", "استخدم logging مع مستوى مناسب.");
+    if (/(==|!=)\s*None\b|\bNone\s*(==|!=)/.test(ln))
+      add(f, i + 1, "low", "maint", "py-none-cmp", "مقارنة None بـ == بدل is", "None كائن واحد في Python، والمقارنة الصحيحة هي is / is not، و== ممكن تتعطل لو النوع عمل __eq__ غريب.", "استخدم: if x is None: / if x is not None:");
+    if (/^\s*global\s+\w+/.test(ln))
+      add(f, i + 1, "low", "maint", "py-global", "استخدام global", "المتغيرات العامة بتخلق حالة مشتركة صعبة التتبع والاختبار.", "مرّر القيمة كوسيط أو اجمعها في class.");
+    if (/^\s*def\s+\w+\s*\([^)]*=\s*(\[\]|\{\})\s*[,)]/.test(ln))
+      add(f, i + 1, "high", "err", "py-mutable-default", "قيمة افتراضية متغيّرة في تعريف دالة", "القائمة أو القاموس الافتراضي بيتعمل مرة واحدة وبيتشارك بين كل النداءات، فالبيانات بتتراكم من غير ما تقصد.", "استخدم None كافتراضي وبعدين: if x is None: x = [].");
+    if (/\bopen\s*\(/.test(ln) && !/\bwith\b/.test(ln) && !/^\s*#/.test(ln))
+      add(f, i + 1, "med", "maint", "py-open", "فتح ملف من غير with", "لو حصل خطأ قبل الإغلاق الملف بيفضل مفتوح، وممكن البيانات ماتتكتبش.", "استخدم: with open(path) as fh:");
+  });
+
+  const secretRe = /(password|passwd|secret|token|api[_-]?key|apikey)\s*=\s*["'][^"'\s]{6,}["']/i;
+  rawLines.forEach((ln, i) => {
+    if (/getenv|environ|input\(|your_|xxxx|example|placeholder/i.test(ln)) return;
+    if (secretRe.test(ln))
+      add(f, i + 1, "crit", "sec", "py-secret", "كلمة سر أو مفتاح مكتوب جوه الكود", "أي حد يشوف الملف بيشوف السر. ولو الملف اتحفظ في Git، السر بيفضل في التاريخ للأبد.", "انقله لمتغير بيئة أو ملف إعدادات مستثنى من Git، وغيّر السر الحالي.");
+  });
+
+  const longL = [];
+  rawLines.forEach((ln, i) => { if (ln.length > 120) longL.push(i + 1); });
+  if (longL.length) add(f, longL[0], "low", "maint", "py-long-line", "سطور أطول من 120 حرف (" + longL.length + ")", "السطر الطويل بيصعّب المراجعة على أي شاشة عادية.", "قسّم السطر أو استخدم أقواس لتكملة التعبير على أكتر من سطر.");
+
+  const todos = [];
+  rawLines.forEach((ln, i) => { if (/#\s*(TODO|FIXME|HACK)/i.test(ln)) todos.push(i + 1); });
+  if (todos.length) add(f, todos[0], "low", "maint", "py-todo", "ملاحظات مفتوحة (" + todos.length + ")", "فيه TODO/FIXME متسايبين في الكود.", "حوّلهم لمهام حقيقية أو خلّصهم.");
+}
+
+/* ---------- إعداد الملفات ---------- */
+function mkFile(name, text) {
+  const clean = text.replace(/^\uFEFF/, "");
+  return { name, text: clean, lines: clean.split(/\r\n|\r|\n/), bytes: new Blob([clean]).size, lang: langOf(name) };
+}
+function isMinified(f) {
+  const avg = f.text.length / Math.max(1, f.lines.length);
+  return avg > 420 || f.lines.some((l) => l.length > 2400);
+}
+
+/* ---------- حساب الدرجات ---------- */
+function computeScores(findings, files) {
+  const groups = new Map();
+  for (const fd of findings) {
+    const g = groups.get(fd.rule) || { rule: fd.rule, cat: fd.cat, sev: fd.sev, title: fd.title, count: 0 };
+    g.count += fd.agg ? 1 + (fd.extra || 0) : 1;
+    const w = SEV_W[fd.sev] || 1;
+    if (w > (SEV_W[g.sev] || 0)) { g.sev = fd.sev; g.title = fd.title; }
+    groups.set(fd.rule, g);
+  }
+  const totalLines = files.reduce((a, f) => a + f.lines.length, 0);
+  const sizeFactor = Math.max(0.55, Math.min(1, 700 / Math.max(220, totalLines)));
+  const sum = (cat) => {
+    let pts = 0;
+    const rows = [];
+    for (const g of groups.values()) {
+      if (g.cat !== cat) continue;
+      const p = (SEV_W[g.sev] || 1) * (1 + Math.log2(Math.max(1, g.count))) * sizeFactor;
+      pts += p;
+      rows.push({ title: g.title, count: g.count, pts: p, sev: g.sev });
+    }
+    rows.sort((a, b) => b.pts - a.pts);
+    return { pts: Math.min(88, pts), rows };
+  };
+  const perf = sum("perf"), comp = sum("comp");
+  return {
+    perf: Math.max(12, Math.round(100 - perf.pts)),
+    comp: Math.max(12, Math.round(100 - comp.pts)),
+    perfRows: perf.rows, compRows: comp.rows
+  };
+}
+
+/* ---------- حالة الفحص ---------- */
+function setScan(on, pct, step) {
+  $("#scanning").classList.toggle("on", !!on);
+  if (pct != null) $("#scanBar").style.width = Math.max(0, Math.min(100, pct)) + "%";
+  if (step != null) $("#scanSteps").textContent = step;
+}
+function toast(msg, bad) {
+  const t = $("#toast");
+  $("#toastTxt").textContent = msg;
+  t.classList.toggle("bad", !!bad);
+  t.classList.add("on");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove("on"), 3200);
+}
+
+async function scanEntries(entries, label) {
+  if (S.busy) return;
+  const left = LIMITS.DAILY - usedToday();
+  if (left <= 0) { toast("وصلت حد " + LIMITS.DAILY + " فحص في اليوم على الجهاز ده — بيتجدد بكرة", true); return; }
+  if (!entries.length) { toast("مفيش ملفات نصية اتقرأت — تأكد من النوع (HTML / CSS / JS / PY)", true); return; }
+
+  S.busy = true;
+  const t0 = performance.now();
+  try {
+    setScan(true, 6, "بجهّز الملفات…");
+    await sleep(60);
+
+    let list = entries.slice(0, LIMITS.MAX_FILES);
+    const truncated = entries.length > list.length;
+    let totalChars = 0;
+    const used = [];
+    for (const e of list) {
+      if (totalChars + e.text.length > LIMITS.MAX_EXTRACT) { truncated = true; break; }
+      totalChars += e.text.length;
+      used.push(e);
+    }
+
+    const files = used.map((e) => mkFile(e.name, e.text));
+    const ctx = { htmlClasses: new Set(), htmlIds: new Set() };
+    const col = collector();
+    const skippedMin = [];
+
+    setScan(true, 18, "بقرا الملفات…");
+    await sleep(60);
+
+    const order = ["html", "css", "js", "py"];
+    let done = 0;
+    for (const lang of order) {
+      const bucket = files.filter((f) => f.lang === lang);
+      if (!bucket.length) continue;
+      setScan(true, 18 + Math.round((done / Math.max(1, files.length)) * 66), "بفحص " + (lang === "py" ? "Python" : lang.toUpperCase()) + "…");
+      await sleep(40);
+      for (const f of bucket) {
+        done++;
+        if (isMinified(f)) { skippedMin.push(f.name); continue; }
+        if (lang === "html") analyzeHTML(f, col.add, ctx);
+        else if (lang === "css") analyzeCSS(f, col.add, ctx);
+        else if (lang === "js") analyzeJS(f, col.add);
+        else analyzePY(f, col.add);
+      }
+    }
+
+    setScan(true, 88, "بحسب الدرجات…");
+    await sleep(60);
+
+    const findings = col.out;
+    const scores = computeScores(findings, files.filter((f) => !skippedMin.includes(f.name)));
+    const ms = Math.round(performance.now() - t0);
+    const compatAll = files.flatMap((f) => (f.compat || []).map((c) => ({ ...c, file: f.name })));
+
+    S.findings = findings;
+    S.files = files.map((f) => ({ name: f.name, lang: f.lang, lines: f.lines.length, bytes: f.bytes, min: skippedMin.includes(f.name) }));
+    S.scores = scores;
+    S.compatAll = compatAll;
+    S.meta = {
+      label: label || "فحص",
+      files: files.length,
+      analyzed: files.length - skippedMin.length,
+      lines: files.reduce((a, f) => a + f.lines.length, 0),
+      bytes: files.reduce((a, f) => a + f.bytes, 0),
+      ms, truncated, skippedMin
+    };
+    S.fSev = "all"; S.fFile = "all";
+
+    bumpUsage();
+    setScan(true, 100, "خلص");
+    await sleep(180);
+    setScan(false);
+    renderReport();
+    $("#results").classList.remove("hide");
+    $("#results").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (truncated) toast("الفحص اتعمل على أول " + LIMITS.MAX_FILES + " ملف / " + fmtBytes(LIMITS.MAX_EXTRACT) + " — الباقي اتخطى");
+  } catch (e) {
+    setScan(false);
+    toast("حصل خطأ في الفحص: " + (e && e.message ? e.message : e), true);
+  } finally {
+    S.busy = false;
+    updateToday();
+  }
+}
+
+async function scanFiles(fileList) {
+  const arr = Array.from(fileList || []);
+  if (!arr.length) return;
+  const entries = [];
+  const skipped = [];
+  for (const rf of arr) {
+    if (rf.size > LIMITS.MAX_BYTES) { skipped.push(rf.name + " (أكبر من 5 ميجا)"); continue; }
+    const ext = extOf(rf.name);
+    try {
+      if (ext === "zip") {
+        setScan(true, 8, "بفك ضغط " + rf.name + "…");
+        const buf = await rf.arrayBuffer();
+        const items = await unzip(buf);
+        if (!items.length) { skipped.push(rf.name + " (مفيش ملفات نصية جوه الـZIP)"); continue; }
+        items.forEach((it) => entries.push(it));
+      } else if (langOf(rf.name)) {
+        entries.push({ name: rf.name, text: await rf.text() });
+      } else {
+        skipped.push(rf.name + " (نوع غير مدعوم)");
+      }
+    } catch (e) {
+      setScan(false);
+      toast(e && e.message ? e.message : "مش قادر أقرا " + rf.name, true);
+      return;
+    }
+  }
+  if (skipped.length && entries.length) toast("اتخطى: " + skipped.slice(0, 2).join(" · "));
+  if (!entries.length) { setScan(false); toast("مفيش ملف نصي مدعوم في الرفعة دي", true); return; }
+  const label = arr.length === 1 ? arr[0].name : arr.length + " ملفات";
+  await scanEntries(entries, label);
+}
+
+/* ---------- حد الاستخدام اليومي ---------- */
+function todayKey() { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+function usedToday() {
+  try { const j = JSON.parse(localStorage.getItem("cg_usage") || "{}"); return j.day === todayKey() ? (j.n || 0) : 0; } catch (e) { return 0; }
+}
+function bumpUsage() {
+  try { localStorage.setItem("cg_usage", JSON.stringify({ day: todayKey(), n: usedToday() + 1 })); } catch (e) {}
+}
+function updateToday() {
+  const n = usedToday();
+  $("#todayCount").textContent = n;
+  $("#todayCount").parentElement.style.color = n >= LIMITS.DAILY ? "var(--bad)" : "";
+}
+
+/* ---------- العرض ---------- */
+function setGauge(bar, numEl, val) {
+  const C = 226.19;
+  bar.style.strokeDashoffset = String(C);
+  const t0 = performance.now();
+  requestAnimationFrame(() => { bar.style.strokeDashoffset = String(C * (1 - val / 100)); });
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / 900);
+    numEl.innerHTML = Math.round(val * k) + "<small>%</small>";
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function sevCounts() {
+  const c = { crit: 0, high: 0, med: 0, low: 0 };
+  for (const f of S.findings) c[f.sev] += f.agg ? 1 + (f.extra || 0) : 1;
+  return c;
+}
+function renderReport() {
+  const m = S.meta, sc = S.scores;
+  const c = sevCounts();
+  const total = c.crit + c.high + c.med + c.low;
+
+  $("#resMeta").textContent = m.label + " · " + plural(m.files, ["ملف واحد", "ملفين", "ملفات", "ملف"]) + " · " + fmtNum(m.lines) + " سطر · " + fmtBytes(m.bytes) + " · " + m.ms + " مللي";
+  setGauge($("#perfBar"), $("#perfNum"), sc.perf);
+  setGauge($("#compBar"), $("#compNum"), sc.comp);
+
+  const compat = S.compatAll || [];
+  let compText = "مفيش ميزات حديثة في كودك — توافق عالي مع كل المتصفحات.";
+  if (compat.length) {
+    const maxC = Math.max(...compat.map((x) => x.c));
+    const maxS = Math.max(...compat.map((x) => x.s));
+    const ff0 = compat.some((x) => !x.f);
+    const maxF = Math.max(...compat.map((x) => x.f || 0));
+    compText = "كودك محتاج على الأقل: Chrome " + maxC + "+ · Safari " + maxS + "+ · " + (ff0 ? "Firefox (مش كل الميزات مدعومة)" : "Firefox " + maxF + "+") + ".";
+  }
+  $("#compDesc").textContent = compText;
+  $("#perfDesc").textContent = sc.perfRows.length
+    ? "الخصم جاي من " + plural(sc.perfRows.length, ["نوع مشكلة واحد", "نوعين مشاكل", "أنواع مشاكل", "نوع مشكلة"]) + " أداء — التفاصيل تحت."
+    : "مفيش خصم على الأداء في الفحص ده.";
+
+  const v = $("#verdict");
+  v.className = "verdict " + (c.crit ? "bad" : c.high ? "mid" : "good");
+  const CRIT = ["مشكلة حرجة واحدة", "مشكلتين حرجتين", "مشاكل حرجة", "مشكلة حرجة"];
+  const HIGH = ["مشكلة مهمة واحدة", "مشكلتين مهمتين", "مشاكل مهمة", "مشكلة مهمة"];
+  const NOTE = ["ملاحظة تحسين واحدة", "ملاحظتين تحسين", "ملاحظات تحسين", "ملاحظة تحسين"];
+  if (!total) v.innerHTML = "✅ مفيش أي مشكلة في الفحص ده. الكود اللي رفعته نضيف من ناحية الأخطاء والأداء والتوافق والأمان الشائع.";
+  else if (c.crit) v.innerHTML = "⛔ فيه <b>" + plural(c.crit, CRIT) + "</b> لازم تتصلح قبل النشر" + (c.high ? "، و<b>" + plural(c.high, HIGH) + "</b> بعدها" : "") + ".";
+  else if (c.high) v.innerHTML = "⚠️ مفيش مشاكل حرجة، بس فيه <b>" + plural(c.high, HIGH) + "</b> تستاهل الإصلاح قبل ما تنشر.";
+  else v.innerHTML = "👍 مفيش حاجة خطيرة. فيه <b>" + plural(c.med + c.low, NOTE) + "</b>، وممكن تنشر بيهم.";
+
+  const rows = [];
+  for (const r of sc.perfRows.slice(0, 3)) rows.push('<div class="brow"><span>' + esc(r.title) + (r.count > 1 ? " ×" + r.count : "") + '</span><b>−' + r.pts.toFixed(1) + "</b></div>");
+  for (const r of sc.compRows.slice(0, 2)) rows.push('<div class="brow"><span>' + esc(r.title) + (r.count > 1 ? " ×" + r.count : "") + '</span><b>−' + r.pts.toFixed(1) + "</b></div>");
+  if (!rows.length) rows.push('<div class="brow ok"><span>مفيش أي خصم على الدرجات</span><b>100</b></div>');
+  $("#breakdown").innerHTML = '<div class="small mut" style="margin-bottom:4px">ليه الدرجة دي؟</div>' + rows.join("");
+
+  $("#fileList").innerHTML = S.files.map((f) => {
+    const ext = extOf(f.name) || "txt";
+    return '<div class="frow"><span class="ext">' + esc(ext) + '</span><span class="nm">' + esc(f.name) + '</span><span class="n">' +
+      (f.min ? "ملف مضغوط — اتخطى" : fmtNum(f.lines) + " سطر") + "</span></div>";
+  }).join("") + (S.meta.skippedMin.length ? '<div class="small dim" style="margin-top:8px">اتخطى فحصه: ' + esc(S.meta.skippedMin.join("، ")) + " (ملفات مضغوطة/مصغّرة)</div>" : "");
+
+  $("#cntAll").textContent = fmtNum(total);
+  $("#cntCrit").textContent = fmtNum(c.crit);
+  $("#cntHigh").textContent = fmtNum(c.high);
+  $("#cntMed").textContent = fmtNum(c.med);
+
+  const sel = $("#fileFilter");
+  sel.innerHTML = '<option value="all">كل الملفات (' + S.files.length + ")</option>" +
+    S.files.map((f) => '<option value="' + esc(f.name) + '">' + esc(f.name) + "</option>").join("");
+  sel.value = "all";
+
+  renderIssues();
+}
+
+function renderIssues() {
+  const box = $("#issues");
+  let list = S.findings.filter((f) => S.fSev === "all" || f.sev === S.fSev);
+  if (S.fFile !== "all") list = list.filter((f) => f.file === S.fFile);
+  list.sort((a, b) => (SEV_ORDER[a.sev] - SEV_ORDER[b.sev]) || a.file.localeCompare(b.file) || a.line - b.line);
+
+  if (!list.length) {
+    box.innerHTML = '<div class="empty">مفيش مشاكل في الفلتر ده. جرّب «الكل» أو غيّر الملف.</div>';
+    return;
+  }
+  const shown = list.slice(0, LIMITS.RENDER_CAP);
+  box.innerHTML = shown.map((f, i) => {
+    const title = f.agg ? f.title + " — و" + f.extra + " حالة كمان" : f.title;
+    const code = f.snippet.map((l) => '<span class="ln' + (l.hit ? " hit" : "") + '"><span class="no">' + l.n + "</span>" + esc(l.text) + "</span>").join("");
+    return '<div class="issue ' + f.sev + '" data-i="' + i + '">' +
+      '<div class="issue-h">' +
+      '<span class="badge ' + f.sev + '">' + SEV[f.sev] + "</span>" +
+      '<div class="ttl"><h4>' + esc(title) + "</h4><div class=\"sub\"><span>" + esc(f.file) + ":" + f.line + '</span><span class="cat">' + CAT[f.cat] + "</span></div></div>" +
+      '<svg class="caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>' +
+      "</div>" +
+      '<div class="issue-b">' +
+      '<div class="why">' + esc(f.why) + "</div>" +
+      '<div class="code"><pre>' + code + "</pre></div>" +
+      '<div class="fix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><span><b>الاقتراح:</b> ' + esc(f.fix) + "</span></div>" +
+      "</div></div>";
+  }).join("") + (list.length > shown.length ? '<div class="empty">فيه ' + fmtNum(list.length - shown.length) + " مشكلة كمان في الفلتر ده — ضيّق الفلتر أو نزّل التقرير الكامل.</div>" : "");
+  const first = box.querySelector(".issue");
+  if (first && !S.openedOnce) { first.classList.add("open"); S.openedOnce = true; }
+  const lbl = $("#shownCount");
+  if (lbl) lbl.textContent = "بيظهر " + fmtNum(Math.min(list.length, LIMITS.RENDER_CAP)) + " من " + fmtNum(list.length);
+}
+
+/* ---------- تنزيل التقرير ---------- */
+function buildReport() {
+  const m = S.meta, sc = S.scores, c = sevCounts();
+  const L = [];
+  L.push("# تقرير CODE GUARD");
+  L.push("");
+  L.push("- المصدر: " + m.label);
+  L.push("- الملفات: " + m.files + " · السطور: " + fmtNum(m.lines) + " · الحجم: " + fmtBytes(m.bytes));
+  L.push("- وقت الفحص: " + m.ms + " مللي · التاريخ: " + new Date().toLocaleString("ar-EG"));
+  L.push("- درجة الأداء: " + sc.perf + "% · درجة التوافق: " + sc.comp + "%");
+  L.push("- المشاكل: حرج " + c.crit + " · مهم " + c.high + " · متوسط " + c.med + " · ملاحظات " + c.low);
+  L.push("");
+  L.push("> الفحص تحليل ساكن: الكود اتقرا كنص، ومحصلش أي تشغيل ولا رفع لأي سيرفر.");
+  L.push("");
+  const sorted = S.findings.slice().sort((a, b) => (SEV_ORDER[a.sev] - SEV_ORDER[b.sev]) || a.file.localeCompare(b.file) || a.line - b.line);
+  let lastFile = null;
+  for (const f of sorted) {
+    if (f.file !== lastFile) { L.push(""); L.push("## " + f.file); lastFile = f.file; }
+    L.push("");
+    L.push("### [" + SEV[f.sev] + "] " + (f.agg ? f.title + " (و" + f.extra + " حالة كمان)" : f.title));
+    L.push("- المكان: " + f.file + ":" + f.line + " · التصنيف: " + CAT[f.cat]);
+    L.push("- السبب: " + f.why);
+    L.push("- الاقتراح: " + f.fix);
+  }
+  L.push("");
+  L.push("---");
+  L.push("CODE GUARD — تطوير محمود أشرف");
+  return L.join("\n");
+}
+function downloadReport() {
+  if (!S.meta) { toast("مفيش تقرير بعد", true); return; }
+  const blob = new Blob(["\uFEFF" + buildReport()], { type: "text/markdown;charset=utf-8" });
+  const a = document.createElement("a");
+  const d = new Date();
+  const stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") + "-" + String(d.getHours()).padStart(2, "0") + String(d.getMinutes()).padStart(2, "0");
+  a.href = URL.createObjectURL(blob);
+  a.download = "codeguard-report-" + stamp + ".md";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  toast("التقرير نزل على جهازك");
+}
+
+/* ---------- مشروع تجريبي (كود حقيقي فيه مشاكل حقيقية) ---------- */
+const DEMO = [
+  { name: "index.html", text: [
+    "<!DOCTYPE html>",
+    "<html>",
+    "<head>",
+    "  <meta charset=\"utf-8\">",
+    "  <title>لوحة الطالب</title>",
+    "  <link rel=\"stylesheet\" href=\"styles.css\">",
+    "  <script src=\"http://cdn.example.com/lib.js\"><\/script>",
+    "</head>",
+    "<body>",
+    "  <div id=\"app\" class=\"app\">",
+    "    <h1>لوحة الطالب</h1>",
+    "    <h1>ملخص الأسبوع</h1>",
+    "    <img src=\"logo.png\">",
+    "    <center>مرحبا بيك</center>",
+    "    <a href=\"#\" onclick=\"doThing()\">اضغط هنا</a>",
+    "    <a href=\"https://example.com\" target=\"_blank\">الموقع</a>",
+    "    <div id=\"app\" class=\"row\"><font color=\"red\">نص قديم</font></div>",
+    "    <form action=\"/save\">",
+    "      <input type=\"text\" placeholder=\"اسمك\">",
+    "      <button>إرسال</button>",
+    "    </form>",
+    "  </div>",
+    "</body>",
+    "</html>"
+  ].join("\n") },
+  { name: "styles.css", text: [
+    ":root{ --main:#333; }",
+    ".card{ width:1200px; color:#8a8a8a; background:#f2f2f2; padding:20px; }",
+    ".card .title span a{ color:#bbb !important; }",
+    ".old-banner{ display:block; color:#000; }",
+    ".unused-box{ margin:0; }",
+    ".hero{ width:100vw; outline:none; }",
+    ".empty-rule{ }",
+    "@media (max-width:600px){ .card{ width:100%; } }",
+    ":has(.card) .badge{ color:red; }",
+    "a:hover{ color:color-mix(in srgb, #333 50%, white); }"
+  ].join("\n") },
+  { name: "app.js", text: [
+    "var API_KEY = \"sk-live-9f3a2b7c8d1e4f6a9b0c\";",
+    "var users = [];",
+    "",
+    "function render(list){",
+    "  document.getElementById(\"app\").innerHTML = list.map(function(u){",
+    "    return \"<div class='row'>\" + u.name + \"</div>\";",
+    "  }).join(\"\");",
+    "  console.log(\"rendered\", list.length);",
+    "}",
+    "",
+    "function load(){",
+    "  var x = 0;",
+    "  if (x == 0) { console.log(\"zero\"); }",
+    "  eval(\"x = 1\");",
+    "  fetch(\"http://api.example.com/data\")",
+    "    .then(function(r){ return r.json(); })",
+    "    .then(render);",
+    "}",
+    "",
+    "function safe(x){",
+    "  try { return JSON.parse(x); } catch(e) {}",
+    "}",
+    "// TODO: نشيل الـAPI_KEY قبل النشر",
+    "load();"
+  ].join("\n") },
+  { name: "tools.py", text: [
+    "import os",
+    "import pickle",
+    "",
+    "password = \"admin123\"",
+    "",
+    "def run(cmd, opts=[]):",
+    "    os.system(cmd)",
+    "    try:",
+    "        data = pickle.loads(cmd)",
+    "    except:",
+    "        pass",
+    "    return data",
+    "",
+    "def read(path):",
+    "    f = open(path)",
+    "    print(f.read())",
+    "    if f == None:",
+    "        return False"
+  ].join("\n") }
+];
+
+/* ---------- الأحداث ---------- */
+function openPicker() { $("#fileInput").click(); }
+function openPaste() { $("#pasteModal").classList.add("on"); setTimeout(() => $("#pasteBox").focus(), 60); }
+function closePaste() { $("#pasteModal").classList.remove("on"); }
+
+function wire() {
+  $("#pickBtn").addEventListener("click", (e) => { e.stopPropagation(); openPicker(); });
+  $("#pasteBtn").addEventListener("click", (e) => { e.stopPropagation(); openPaste(); });
+  $("#demoBtn").addEventListener("click", async (e) => {
+    e.stopPropagation();
+    await scanEntries(DEMO.map((d) => ({ name: d.name, text: d.text })), "مشروع تجريبي");
+  });
+  const dz = $("#dz");
+  dz.addEventListener("click", (e) => { if (!e.target.closest("button")) openPicker(); });
+  dz.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPicker(); } });
+  dz.setAttribute("tabindex", "0");
+  dz.setAttribute("role", "button");
+
+  $("#fileInput").addEventListener("change", (e) => { scanFiles(e.target.files); e.target.value = ""; });
+
+  ["dragenter", "dragover"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add("drag"); }));
+  ["dragleave", "dragend"].forEach((ev) => dz.addEventListener(ev, () => dz.classList.remove("drag")));
+  dz.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dz.classList.remove("drag");
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) scanFiles(e.dataTransfer.files);
+  });
+  ["dragover", "drop"].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault()));
+
+  $("#pasteClose").addEventListener("click", closePaste);
+  $("#pasteCancel").addEventListener("click", closePaste);
+  $("#pasteModal").addEventListener("click", (e) => { if (e.target === $("#pasteModal")) closePaste(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePaste(); });
+  $("#pasteRun").addEventListener("click", async () => {
+    const code = $("#pasteBox").value;
+    if (!code.trim()) { toast("الصق كود الأول", true); return; }
+    const lang = $("#pasteLang").value;
+    closePaste();
+    await scanEntries([{ name: "pasted." + lang, text: code }], "كود ملصوق");
+  });
+
+  $("#newScan").addEventListener("click", () => {
+    $("#results").classList.add("hide");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  $("#dlReport").addEventListener("click", downloadReport);
+
+  const setSev = (sev) => {
+    S.fSev = sev;
+    $$("#sevChips .chip").forEach((c) => c.classList.toggle("on", c.dataset.sev === sev));
+    $$("#sevRow .sev").forEach((c) => c.classList.toggle("on", c.dataset.sev === sev));
+    renderIssues();
+  };
+  $("#sevChips").addEventListener("click", (e) => { const c = e.target.closest(".chip"); if (c) setSev(c.dataset.sev); });
+  $("#sevRow").addEventListener("click", (e) => { const c = e.target.closest(".sev"); if (c) setSev(c.dataset.sev); });
+  $("#fileFilter").addEventListener("change", (e) => { S.fFile = e.target.value; renderIssues(); });
+
+  $("#issues").addEventListener("click", (e) => {
+    const h = e.target.closest(".issue-h");
+    if (!h) return;
+    h.parentElement.classList.toggle("open");
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  wire();
+  updateToday();
+});
+</script>
+</body>
+</html>
